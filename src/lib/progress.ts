@@ -34,7 +34,11 @@ export function speak(text: string, rate = 0.9) {
   u.rate = rate;
   u.pitch = 1;
   const voices = synth.getVoices();
-  const v = voices.find((x) => x.lang.startsWith("en-GB") && /google|natural|premium|enhanced/i.test(x.name))
+  // Prefer a woman's voice (names used by Chrome, iOS/macOS, Android, Windows).
+  const female = /female|woman|serena|kate|stephanie|martha|fiona|moira|tessa|karen|samantha|victoria|susan|hazel|libby|sonia|mia|amy|emma|google uk english female|en-gb-x-gba|en-gb-x-gbc|en-gb-x-gbg/i;
+  const v = voices.find((x) => x.lang.startsWith("en-GB") && female.test(x.name))
+    ?? voices.find((x) => x.lang.startsWith("en") && female.test(x.name))
+    ?? voices.find((x) => x.lang.startsWith("en-GB") && /google|natural|premium|enhanced/i.test(x.name))
     ?? voices.find((x) => x.lang.startsWith("en-GB"))
     ?? voices.find((x) => x.lang.startsWith("en"));
   if (v) u.voice = v;
