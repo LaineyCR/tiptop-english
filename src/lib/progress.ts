@@ -22,7 +22,7 @@ export function useProgress() {
   };
 }
 
-export function speak(text: string, rate = 0.85) {
+export function speak(text: string, rate = 0.9) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   const synth = window.speechSynthesis;
   const wasBusy = synth.speaking || synth.pending;
