@@ -43,7 +43,7 @@ function Choice({ a, onDone }: { a: Extract<Activity, { kind: "choice" }>; onDon
         {q.options.map((o, k) => {
           const state = pick === null ? "" : k === q.answer ? "border-success bg-success/15" : k === pick ? "border-destructive bg-destructive/10" : "opacity-50";
           return (
-            <button key={o} disabled={pick !== null} onClick={() => { setPick(k); speak(q.options[q.answer]); }}
+            <button key={o} disabled={pick !== null} onClick={() => { setPick(k); speak(q.options[q.answer] ?? ""); }}
               className={`flex items-center justify-between rounded-2xl border-2 border-border bg-card p-4 text-left text-lg font-semibold transition ${state}`}>
               {o}
               {pick !== null && k === q.answer && <Check className="text-success" />}
