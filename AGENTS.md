@@ -32,3 +32,5 @@ use the editor.
 ## Project rules
 - Lesson content lives as typed data in src/lib/mission.ts; screens render it generically so new weeks/grades are data-only additions.
 - Progress is stored in localStorage and recordings never leave the device, until consent/storage is decided.
+- The product/learning specification lives in SPEC.md at the project root; update it in the same change as any learning-model or content-structure change.
+- Every day follows the 3-step spiral (bridge in French → vocab chunks audio+emoji → practice/mission in English); new days must include a `vocab` activity.

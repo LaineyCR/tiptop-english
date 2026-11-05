@@ -48,10 +48,11 @@ function Vocab({ a, onDone }: { a: Extract<Activity, { kind: "vocab" }>; onDone:
   const next = () => {
     if (round === rounds - 1) return onDone();
     const rest = a.chunks.map((_, k) => k).filter((k) => k !== target);
-    setTarget(rest[Math.floor(Math.random() * rest.length)]!);
+    const nextTarget = rest[Math.floor(Math.random() * rest.length)]!;
+    setTarget(nextTarget);
     setRound(round + 1);
     setPick(null);
-    setTimeout(() => { const rest2 = a.chunks.map((_, k) => k).filter((k) => k !== target); speak(a.chunks[rest2[Math.floor(Math.random() * rest2.length)]!]?.en ?? ""); }, 50);
+    setTimeout(() => hear(nextTarget), 400);
   };
 
   if (phase === "discover")
@@ -228,6 +229,7 @@ export function ActivityView({ a, onDone }: { a: Activity; onDone: () => void })
     <div className="space-y-4">
       <h2 className="font-display text-3xl">{a.title}</h2>
       <p className="text-muted-foreground">{a.frIntro}</p>
+      {a.kind === "vocab" && <Vocab a={a} onDone={onDone} />}
       {a.kind === "listen" && (<><ul className="space-y-2">{a.phrases.map((p) => <PhraseRow key={p.en} p={p} />)}</ul><Next /></>)}
       {a.kind === "choice" && <Choice a={a} onDone={onDone} />}
       {a.kind === "build" && <Build a={a} onDone={onDone} />}
