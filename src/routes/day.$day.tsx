@@ -55,7 +55,7 @@ function DayPage() {
             <button onClick={() => setStep(0)} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">C'est parti !</button>
           </div>
         )}
-        {step >= 0 && step < total && <ActivityView key={step} a={day.activities[step]} onDone={() => setStep(step + 1)} />}
+        {step >= 0 && step < total && <ActivityView key={step} a={day.activities[step]!} onDone={() => setStep(step + 1)} />}
         {step === total && (
           <div className="space-y-5 text-center">
             <p className="text-7xl">🎉</p>

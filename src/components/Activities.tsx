@@ -33,7 +33,7 @@ function PhraseRow({ p }: { p: Phrase }) {
 function Choice({ a, onDone }: { a: Extract<Activity, { kind: "choice" }>; onDone: () => void }) {
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<number | null>(null);
-  const q = a.questions[i];
+  const q = a.questions[i]!;
   const last = i === a.questions.length - 1;
   return (
     <div className="space-y-4">
@@ -67,7 +67,7 @@ function Choice({ a, onDone }: { a: Extract<Activity, { kind: "choice" }>; onDon
 function Build({ a, onDone }: { a: Extract<Activity, { kind: "build" }>; onDone: () => void }) {
   const [i, setI] = useState(0);
   const [chosen, setChosen] = useState<number[]>([]);
-  const it = a.items[i];
+  const it = a.items[i]!;
   const sentence = chosen.map((k) => it.words[k]).join(" ");
   const full = chosen.length === it.words.length;
   const ok = sentence === it.answer;
