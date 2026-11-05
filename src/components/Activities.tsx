@@ -174,13 +174,33 @@ function Recorder({ fr, model }: { fr: string; model: string }) {
   const [rec, setRec] = useState(false);
   const [showModel, setShowModel] = useState(false);
   const mr = useRef<MediaRecorder | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [err, setErr] = useState(false);
+  const replay = async () => {
+    const a = audioRef.current;
+    if (!a || !url) return;
+    try {
+      window.speechSynthesis?.cancel();
+      if (a.src !== url) { a.src = url; a.load(); }
+      a.currentTime = 0; a.volume = 1;
+      await a.play();
+      setErr(false);
+    } catch { setErr(true); }
+  };
   const start = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const chunks: Blob[] = [];
-      const m = new MediaRecorder(stream);
-      m.ondataavailable = (e) => chunks.push(e.data);
-      m.onstop = () => { setUrl(URL.createObjectURL(new Blob(chunks))); stream.getTracks().forEach((t) => t.stop()); };
+      const types = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"];
+      const mimeType = types.find((t) => typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported(t));
+      const m = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      m.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      m.onstop = () => {
+        const type = m.mimeType || mimeType || "audio/mp4";
+        setUrl((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(new Blob(chunks, { type })); });
+        setErr(false);
+        stream.getTracks().forEach((t) => t.stop());
+      };
       m.start(); mr.current = m; setRec(true);
     } catch { alert("Le micro n'est pas disponible. Tu peux quand même dire la phrase à voix haute !"); }
   };
@@ -193,9 +213,11 @@ function Recorder({ fr, model }: { fr: string; model: string }) {
         ) : (
           <button onClick={() => { mr.current?.stop(); setRec(false); }} className="flex animate-pulse items-center gap-2 rounded-full bg-destructive px-4 py-2 font-bold text-destructive-foreground"><Square className="size-4" />Stop</button>
         )}
-        {url && <button onClick={() => new Audio(url).play()} className="flex items-center gap-2 rounded-full border-2 border-border px-4 py-2 font-bold"><Play className="size-4" />Me réécouter</button>}
+        {url && <button onClick={replay} className="flex items-center gap-2 rounded-full border-2 border-border px-4 py-2 font-bold"><Play className="size-4" />Me réécouter</button>}
         <button onClick={() => setShowModel(!showModel)} className="rounded-full border-2 border-border px-4 py-2 text-sm font-semibold text-muted-foreground">Coup de pouce</button>
       </div>
+      <audio ref={audioRef} playsInline preload="auto" className="hidden" />
+      {err && <p className="text-sm font-semibold text-destructive">Impossible de rejouer, réessaie d'enregistrer.</p>}
       {showModel && <div className="flex items-center gap-2 rounded-xl bg-muted p-3"><Listen text={model} /><span>{model}</span></div>}
     </div>
   );
