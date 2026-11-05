@@ -30,6 +30,13 @@ export const DAYS: Day[] = [
         { label: "BE", text: "I'm cold · I'm hot · I'm thirsty · I'm 12" },
         { label: "HAVE", text: "I have a headache · I have a stomachache" },
       ] },
+      { kind: "vocab", title: "Les briques du jour", frIntro: "D'abord, écoute chaque brique et regarde l'image. Ensuite, on joue : tu entends une brique, tu touches la bonne image. Pas de français, promis !", chunks: [
+        { en: "I'm cold", emoji: "🥶" },
+        { en: "I'm hot", emoji: "🥵" },
+        { en: "I'm thirsty", emoji: "🥤" },
+        { en: "a headache", emoji: "🤕" },
+        { en: "a stomachache", emoji: "🤢" },
+      ] },
       { kind: "listen", title: "Écoute et répète", frIntro: "Appuie sur chaque phrase pour l'entendre. Répète-la à voix haute, même tout bas !", phrases: [
         { en: "I'm cold.", fr: "J'ai froid." },
         { en: "I'm hot.", fr: "J'ai chaud." },
@@ -59,6 +66,13 @@ export const DAYS: Day[] = [
       ], rule: [
         { label: "Can I", text: "+ verbe + please? → Can I drink, please?" },
         { label: "Could you", text: "+ verbe + please? → Could you repeat, please?" },
+      ] },
+      { kind: "vocab", title: "Les briques du jour", frIntro: "Écoute chaque brique, regarde l'image. Puis on joue : tu entends, tu touches la bonne image.", chunks: [
+        { en: "Can I…?", emoji: "🙋" },
+        { en: "Could you…?", emoji: "🙏" },
+        { en: "open the window", emoji: "🪟" },
+        { en: "repeat, please", emoji: "🔁" },
+        { en: "a tissue", emoji: "🤧" },
       ] },
       { kind: "listen", title: "Problème → solution", frIntro: "Chaque sketch : un problème, puis la question pour y remédier.", phrases: [
         { en: "I'm hot. Could you open the window, please?", fr: "J'ai chaud. Pourriez-vous ouvrir la fenêtre ?" },
@@ -95,6 +109,14 @@ export const DAYS: Day[] = [
         { label: "there are", text: "fourteen pupils · English words" },
         { label: "BE + ING", text: "The teacher is talking. They are listening." },
       ] },
+      { kind: "vocab", title: "Les briques du jour", frIntro: "Écoute chaque brique, regarde l'image. Puis on joue : tu entends, tu touches la bonne image.", chunks: [
+        { en: "I can see", emoji: "👀" },
+        { en: "there is", emoji: "☝️" },
+        { en: "there are", emoji: "✌️" },
+        { en: "a poster", emoji: "🖼️" },
+        { en: "is talking", emoji: "🗣️" },
+        { en: "are listening", emoji: "👂" },
+      ] },
       { kind: "listen", title: "Écoute la description modèle", frIntro: "C'est la description de ta leçon. Écoute chaque morceau.", phrases: [
         { en: "The scene takes place at school, in class.", fr: "La scène se déroule à l'école, en classe.", tip: "t-[eɪ]-ks pl-[eɪ]-ce" },
         { en: "I can see some pupils and a teacher.", fr: "Je vois des élèves et un professeur." },
@@ -129,6 +151,12 @@ export const DAYS: Day[] = [
         { label: "J'écris", text: "Wednesday 15th March" },
         { label: "Je dis", text: "Wednesday the fifteenth of March" },
       ] },
+      { kind: "vocab", title: "Les briques du jour", frIntro: "Écoute chaque brique, regarde l'image. Puis on joue : tu entends, tu touches la bonne image.", chunks: [
+        { en: "the twenty-first", emoji: "2️⃣1️⃣" },
+        { en: "of August", emoji: "☀️" },
+        { en: "of March", emoji: "🌷" },
+        { en: "I was born on", emoji: "🎂" },
+      ] },
       { kind: "listen", title: "Écoute les dates", frIntro: "Remarque bien le « the » et le « of ».", phrases: [
         { en: "Monday the twenty-first of August", fr: "Lundi 21 août" },
         { en: "Wednesday the fifteenth of March", fr: "Mercredi 15 mars" },
@@ -154,6 +182,12 @@ export const DAYS: Day[] = [
         "Pour faire connaissance, il faut reconnaître les questions. Tout commence par un mot interrogatif :",
         "What = Quoi / Quel · Where = Où · When = Quand · Who = Qui · How old = Quel âge · Why = Pourquoi",
         "Réponds toujours par une phrase complète : pas juste « 12 », mais « I'm 12 ».",
+      ] },
+      { kind: "vocab", title: "Les briques du jour", frIntro: "Écoute chaque brique, regarde l'image. Puis on joue : tu entends, tu touches la bonne image.", chunks: [
+        { en: "What's your name?", emoji: "👋" },
+        { en: "How old are you?", emoji: "🎂" },
+        { en: "Where do you live?", emoji: "🏠" },
+        { en: "When is your birthday?", emoji: "🎈" },
       ] },
       { kind: "listen", title: "Questions & réponses", frIntro: "Écoute la question, puis la réponse complète.", phrases: [
         { en: "What's your name? — My name is Léa.", fr: "Comment tu t'appelles ? — Je m'appelle Léa." },
