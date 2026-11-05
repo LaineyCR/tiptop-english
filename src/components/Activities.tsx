@@ -30,6 +30,77 @@ function PhraseRow({ p }: { p: Phrase }) {
   );
 }
 
+function Vocab({ a, onDone }: { a: Extract<Activity, { kind: "vocab" }>; onDone: () => void }) {
+  const [phase, setPhase] = useState<"discover" | "play">("discover");
+  const [round, setRound] = useState(0);
+  const [target, setTarget] = useState(() => Math.floor(Math.random() * a.chunks.length));
+  const [pick, setPick] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const rounds = Math.min(4, a.chunks.length);
+
+  const hear = (k: number) => speak(a.chunks[k]!.en);
+  const startPlay = () => { setPhase("play"); setTimeout(() => hear(target), 400); };
+  const choose = (k: number) => {
+    if (pick !== null) return;
+    setPick(k);
+    if (k === target) { setScore(score + 1); speak(a.chunks[k]!.en); }
+  };
+  const next = () => {
+    if (round === rounds - 1) return onDone();
+    const rest = a.chunks.map((_, k) => k).filter((k) => k !== target);
+    setTarget(rest[Math.floor(Math.random() * rest.length)]!);
+    setRound(round + 1);
+    setPick(null);
+    setTimeout(() => { const rest2 = a.chunks.map((_, k) => k).filter((k) => k !== target); speak(a.chunks[rest2[Math.floor(Math.random() * rest2.length)]!]?.en ?? ""); }, 50);
+  };
+
+  if (phase === "discover")
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-3">
+          {a.chunks.map((c, k) => (
+            <button key={c.en} onClick={() => hear(k)} className="flex flex-col items-center gap-1 rounded-2xl border-2 border-border bg-card p-4 transition hover:-translate-y-0.5">
+              <span className="text-4xl">{c.emoji}</span>
+              <span className="font-semibold">{c.en}</span>
+              <Volume2 className="size-4 text-muted-foreground" />
+            </button>
+          ))}
+        </div>
+        <button onClick={startPlay} className="w-full rounded-2xl bg-primary py-3 font-bold text-primary-foreground">On joue ! 🎧</button>
+      </div>
+    );
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Manche {round + 1} / {rounds} · ⭐ {score}</p>
+      <button onClick={() => hear(target)} className="flex w-full items-center justify-center gap-3 rounded-2xl bg-primary py-4 font-bold text-primary-foreground">
+        <Volume2 className="size-5" /> Réécouter
+      </button>
+      <div className="grid grid-cols-2 gap-3">
+        {a.chunks.map((c, k) => {
+          const state = pick === null ? "" : k === target ? "border-success bg-success/15" : k === pick ? "border-destructive bg-destructive/10" : "opacity-50";
+          return (
+            <button key={c.en} disabled={pick !== null} onClick={() => choose(k)}
+              className={`grid place-items-center rounded-2xl border-2 border-border bg-card p-5 text-5xl transition ${state}`}>
+              {c.emoji}
+            </button>
+          );
+        })}
+      </div>
+      {pick !== null && (
+        <div className="space-y-3">
+          <p className="rounded-xl bg-muted p-3 text-sm">
+            {pick === target ? `✨ Bravo ! « ${a.chunks[target]!.en} »` : `Pas grave ! C'était « ${a.chunks[target]!.en} » ${a.chunks[target]!.emoji}`}
+          </p>
+          <button onClick={next} className="w-full rounded-2xl bg-primary py-3 font-bold text-primary-foreground">
+            {round === rounds - 1 ? "Continuer →" : "Suivante →"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Choice({ a, onDone }: { a: Extract<Activity, { kind: "choice" }>; onDone: () => void }) {
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<number | null>(null);
