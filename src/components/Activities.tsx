@@ -1,0 +1,166 @@
+import { useRef, useState } from "react";
+import { Volume2, Snail, Languages, Mic, Square, Play, Check, X, RotateCcw } from "lucide-react";
+import type { Activity, Phrase } from "@/lib/mission";
+import { speak } from "@/lib/progress";
+
+function Listen({ text, slow = true }: { text: string; slow?: boolean }) {
+  return (
+    <span className="flex gap-1">
+      <button onClick={() => speak(text)} aria-label="Écouter" className="rounded-full bg-primary p-2 text-primary-foreground"><Volume2 className="size-4" /></button>
+      {slow && <button onClick={() => speak(text, 0.55)} aria-label="Écouter lentement" className="rounded-full bg-secondary p-2 text-secondary-foreground"><Snail className="size-4" /></button>}
+    </span>
+  );
+}
+
+function PhraseRow({ p }: { p: Phrase }) {
+  const [fr, setFr] = useState(false);
+  return (
+    <li className="rounded-2xl border-2 border-border bg-card p-3">
+      <div className="flex items-center gap-3">
+        <Listen text={p.en} />
+        <p className="flex-1 font-semibold">{p.en}</p>
+        <button onClick={() => setFr(!fr)} aria-label="Coup de pouce en français" className="rounded-full border-2 border-border p-2 text-muted-foreground"><Languages className="size-4" /></button>
+      </div>
+      {fr && (
+        <div className="mt-2 rounded-xl bg-muted px-3 py-2 text-sm">
+          🇫🇷 {p.fr}{p.tip && <span className="mt-1 block text-muted-foreground">🗣️ {p.tip}</span>}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function Choice({ a, onDone }: { a: Extract<Activity, { kind: "choice" }>; onDone: () => void }) {
+  const [i, setI] = useState(0);
+  const [pick, setPick] = useState<number | null>(null);
+  const q = a.questions[i]!;
+  const last = i === a.questions.length - 1;
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Question {i + 1} / {a.questions.length}</p>
+      <p className="font-display text-2xl">{q.prompt}</p>
+      <div className="grid gap-3">
+        {q.options.map((o, k) => {
+          const state = pick === null ? "" : k === q.answer ? "border-success bg-success/15" : k === pick ? "border-destructive bg-destructive/10" : "opacity-50";
+          return (
+            <button key={o} disabled={pick !== null} onClick={() => { setPick(k); speak(q.options[q.answer] ?? ""); }}
+              className={`flex items-center justify-between rounded-2xl border-2 border-border bg-card p-4 text-left text-lg font-semibold transition ${state}`}>
+              {o}
+              {pick !== null && k === q.answer && <Check className="text-success" />}
+              {pick === k && k !== q.answer && <X className="text-destructive" />}
+            </button>
+          );
+        })}
+      </div>
+      {pick !== null && (
+        <div className="space-y-3">
+          <p className="rounded-xl bg-muted p-3 text-sm">{pick === q.answer ? "✨ Bravo ! " : "Pas grave, c'est comme ça qu'on apprend. "}{q.why}</p>
+          <button onClick={() => (last ? onDone() : (setI(i + 1), setPick(null)))} className="w-full rounded-2xl bg-primary py-3 font-bold text-primary-foreground">
+            {last ? "Terminer" : "Suivante →"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Build({ a, onDone }: { a: Extract<Activity, { kind: "build" }>; onDone: () => void }) {
+  const [i, setI] = useState(0);
+  const [chosen, setChosen] = useState<number[]>([]);
+  const it = a.items[i]!;
+  const sentence = chosen.map((k) => it.words[k]).join(" ");
+  const full = chosen.length === it.words.length;
+  const ok = sentence === it.answer;
+  const next = () => { if (i === a.items.length - 1) onDone(); else { setI(i + 1); setChosen([]); } };
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">🇫🇷 {it.fr}</p>
+      <div className="min-h-16 rounded-2xl border-2 border-dashed border-border bg-card p-3 text-lg font-semibold">{sentence || "…"}</div>
+      <div className="flex flex-wrap gap-2">
+        {it.words.map((w, k) => (
+          <button key={k} disabled={chosen.includes(k)} onClick={() => setChosen([...chosen, k])}
+            className="rounded-xl border-2 border-border bg-secondary px-3 py-2 font-semibold text-secondary-foreground disabled:opacity-30">{w}</button>
+        ))}
+      </div>
+      {full && (
+        <div className="space-y-3">
+          <p className="rounded-xl bg-muted p-3 text-sm">{ok ? "✨ Parfait !" : `Presque ! La bonne phrase : ${it.answer}`}</p>
+          <div className="flex gap-2">
+            <Listen text={it.answer} />
+            {!ok && <button onClick={() => setChosen([])} className="flex flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-border py-3 font-bold"><RotateCcw className="size-4" />Réessayer</button>}
+            <button onClick={next} className="flex-1 rounded-2xl bg-primary py-3 font-bold text-primary-foreground">Suivante →</button>
+          </div>
+        </div>
+      )}
+      {chosen.length > 0 && !full && <button onClick={() => setChosen([])} className="text-sm text-muted-foreground underline">Effacer</button>}
+    </div>
+  );
+}
+
+function Recorder({ fr, model }: { fr: string; model: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [rec, setRec] = useState(false);
+  const [showModel, setShowModel] = useState(false);
+  const mr = useRef<MediaRecorder | null>(null);
+  const start = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks: Blob[] = [];
+      const m = new MediaRecorder(stream);
+      m.ondataavailable = (e) => chunks.push(e.data);
+      m.onstop = () => { setUrl(URL.createObjectURL(new Blob(chunks))); stream.getTracks().forEach((t) => t.stop()); };
+      m.start(); mr.current = m; setRec(true);
+    } catch { alert("Le micro n'est pas disponible. Tu peux quand même dire la phrase à voix haute !"); }
+  };
+  return (
+    <div className="space-y-3 rounded-2xl border-2 border-border bg-card p-4">
+      <p className="font-semibold">🇫🇷 {fr}</p>
+      <div className="flex flex-wrap gap-2">
+        {!rec ? (
+          <button onClick={start} className="flex items-center gap-2 rounded-full bg-accent px-4 py-2 font-bold text-accent-foreground"><Mic className="size-4" />{url ? "Recommencer" : "Enregistrer"}</button>
+        ) : (
+          <button onClick={() => { mr.current?.stop(); setRec(false); }} className="flex animate-pulse items-center gap-2 rounded-full bg-destructive px-4 py-2 font-bold text-destructive-foreground"><Square className="size-4" />Stop</button>
+        )}
+        {url && <button onClick={() => new Audio(url).play()} className="flex items-center gap-2 rounded-full border-2 border-border px-4 py-2 font-bold"><Play className="size-4" />Me réécouter</button>}
+        <button onClick={() => setShowModel(!showModel)} className="rounded-full border-2 border-border px-4 py-2 text-sm font-semibold text-muted-foreground">Coup de pouce</button>
+      </div>
+      {showModel && <div className="flex items-center gap-2 rounded-xl bg-muted p-3"><Listen text={model} /><span>{model}</span></div>}
+    </div>
+  );
+}
+
+export function ActivityView({ a, onDone }: { a: Activity; onDone: () => void }) {
+  const Next = ({ label = "Continuer →" }: { label?: string }) => (
+    <button onClick={onDone} className="w-full rounded-2xl bg-primary py-3 font-bold text-primary-foreground">{label}</button>
+  );
+  if (a.kind === "bridge")
+    return (
+      <div className="space-y-4">
+        <span className="inline-block rounded-full bg-secondary px-3 py-1 text-xs font-bold uppercase tracking-wide text-secondary-foreground">🇫🇷 On t'explique en français</span>
+        <h2 className="font-display text-3xl">{a.title}</h2>
+        {a.fr.map((t) => <p key={t} className="text-lg leading-relaxed">{t}</p>)}
+        {a.rule && (
+          <div className="space-y-2 rounded-2xl bg-card p-4 shadow-[var(--shadow-pop)]">
+            {a.rule.map((r) => (
+              <div key={r.label} className="flex items-center gap-3">
+                <span className="rounded-lg bg-primary px-2 py-1 text-sm font-bold text-primary-foreground">{r.label}</span>
+                <span className="flex-1 font-semibold">{r.text}</span>
+                <Listen text={r.text.split("→").pop()!.replace(/·/g, ",")} slow={false} />
+              </div>
+            ))}
+          </div>
+        )}
+        <Next label="J'ai compris, on essaie →" />
+      </div>
+    );
+  return (
+    <div className="space-y-4">
+      <h2 className="font-display text-3xl">{a.title}</h2>
+      <p className="text-muted-foreground">{a.frIntro}</p>
+      {a.kind === "listen" && (<><ul className="space-y-2">{a.phrases.map((p) => <PhraseRow key={p.en} p={p} />)}</ul><Next /></>)}
+      {a.kind === "choice" && <Choice a={a} onDone={onDone} />}
+      {a.kind === "build" && <Build a={a} onDone={onDone} />}
+      {a.kind === "speak" && (<>{a.prompts.map((p) => <Recorder key={p.model} {...p} />)}<p className="text-xs text-muted-foreground">🔒 Tes enregistrements restent sur ton appareil et disparaissent quand tu quittes la page.</p><Next /></>)}
+    </div>
+  );
+}

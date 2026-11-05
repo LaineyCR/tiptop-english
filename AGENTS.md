@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Lesson content lives as typed data in src/lib/mission.ts; screens render it generically so new weeks/grades are data-only additions.
+- Progress is stored in localStorage and recordings never leave the device, until consent/storage is decided.
