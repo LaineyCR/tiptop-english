@@ -1,0 +1,82 @@
+# TipTop Go — Product & Learning Specification
+
+Living document. Updated as the prototype evolves. Last update: 2026-11-05.
+
+## 1. Vision
+
+Help French middle-school students (collège) build a solid spoken-English
+foundation. Primary school gives them ~1h/week of light English; collège jumps
+to 3–4h taught mostly in English, which intimidates struggling students.
+TipTop Go bridges that gap: every concept is first explained in friendly
+French, then practised entirely in English.
+
+- **Name:** TipTop Go (from "TipTop English") — fun for francophones, not tied
+  to one grade. First version targets 5ème, Term 1.
+- **Format:** weekly 5-day missions, 5–7 minutes per day.
+- **Tone:** supportive, non-punitive. Mistakes are explained, never sanctioned.
+- **Audience:** student-only for now; no coach/teacher dashboard yet.
+
+## 2. Core learning model: the 3-Step Spiral
+
+Every day follows the same spiral. Translation is a *scaffold*, never the
+exercise itself.
+
+| Step | Name | What happens | Language |
+|------|------|--------------|----------|
+| 1 | **Comprendre** (bridge) | The day's concept explained in French, contrasted with French habits ("le piège des Français"). | French |
+| 2 | **Les briques** (vocab) | Chunks introduced **audio-first with an image**, then a listening game: hear a chunk, tap the right emoji. Zero French. | English + images |
+| 3 | **Entraînement & Mission** (practice) | Listen-and-repeat, quizzes, sentence building, then a spoken micro-mission (record & replay). | English |
+
+### Why (research grounding)
+
+- **Chunking / lexical approach:** words are learned as ready-made blocks
+  ("Can I…?", "a headache"), not isolated dictionary pairs. Students assemble
+  sentences from Lego bricks instead of translating word by word.
+- **Audio-first (phonological priming):** students *hear* a chunk before
+  *reading* it, so French spelling habits don't distort pronunciation.
+- **Image association (dual coding):** each chunk is anchored to an emoji/image,
+  creating a direct sound→meaning link that bypasses French.
+- **Comprehensible input + spiral:** the same chunks reappear across the day's
+  activities and later days (e.g. Day 5 boss recycles Days 1–4).
+- **Low affective filter:** mood check-in/out, encouraging feedback, no scores
+  shown as punishment.
+
+### Vocabulary rules
+
+1. A word never travels alone — always inside a chunk ("have a headache",
+   "Could you…?").
+2. New chunks are heard before they are read.
+3. The matching game uses no French: sound → emoji only.
+4. French translation remains available one tap away everywhere else
+   (the 🇫🇷 help button on phrases).
+
+## 3. Current content — Week 1 "Mission survie au collège"
+
+Built from the 5ème Term 1 class documents.
+
+| Day | Theme | Chunks (briques) | Practice |
+|-----|-------|------------------|----------|
+| 1 🥶 | Dire comment je me sens (BE vs HAVE) | I'm cold/hot/thirsty, a headache, a stomachache | listen, quiz BE/HAVE |
+| 2 🙋 | Demander poliment (Can I / Could you) | Can I…?, Could you…?, open the window, repeat please, a tissue | listen, sentence building, speaking |
+| 3 🖼️ | Décrire une image (there is/are, BE+ING) | I can see, there is, there are, a poster, is talking, are listening | listen, quiz, speaking |
+| 4 📅 | Dire une date (ordinaux, the…of…) | the twenty-first, of August, of March, I was born on | listen, quiz, speaking |
+| 5 👋 | Se présenter + Boss final | What's your name?, How old…?, Where…?, When…? | listen, boss quiz (recycles Days 1–4), speaking |
+
+## 4. Technical rules
+
+- Lesson content is typed data in `src/lib/mission.ts`; screens render it
+  generically. New weeks/grades = data-only additions.
+- Activity kinds: `bridge`, `vocab`, `listen`, `choice`, `build`, `speak`.
+- Text-to-speech: device speechSynthesis, en-GB, female voice preferred,
+  rate 0.9 (slow mode 0.7). Voice quality depends on the device.
+- Progress (completed days, mood) lives in localStorage on the device only.
+- Voice recordings never leave the device and are discarded on page exit.
+- No accounts, no backend, no data collection — pending a consent/privacy
+  decision.
+
+## 5. Open decisions
+
+- Consent & storage model for saving progress/recordings beyond the device.
+- Coach/parent dashboard (out of scope until consent is decided).
+- Real images vs emojis for the briques step (emojis for now).
+- Automated pronunciation scoring: **rejected** — record & replay only.
