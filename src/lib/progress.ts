@@ -22,13 +22,28 @@ export function useProgress() {
   };
 }
 
-export function speak(text: string, rate = 0.85) {
+export function speak(text: string, rate = 0.9) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/—/g, ","));
+  const synth = window.speechSynthesis;
+  const wasBusy = synth.speaking || synth.pending;
+  synth.cancel();
+  // Leading pause so engines don't clip the first word; "·" / "→" become natural pauses.
+  const clean = text.replace(/[—·→]/g, ",").replace(/\s+/g, " ").trim();
+  const u = new SpeechSynthesisUtterance(clean);
   u.lang = "en-GB";
   u.rate = rate;
-  const v = window.speechSynthesis.getVoices().find((x) => x.lang.startsWith("en-GB")) ?? window.speechSynthesis.getVoices().find((x) => x.lang.startsWith("en"));
+  u.pitch = 1;
+  const voices = synth.getVoices();
+  const v = voices.find((x) => x.lang.startsWith("en-GB") && /google|natural|premium|enhanced/i.test(x.name))
+    ?? voices.find((x) => x.lang.startsWith("en-GB"))
+    ?? voices.find((x) => x.lang.startsWith("en"));
   if (v) u.voice = v;
-  window.speechSynthesis.speak(u);
+  synth.resume();
+  // Speaking right after cancel() makes Chrome/Safari drop the start of the sentence.
+  setTimeout(() => synth.speak(u), wasBusy ? 250 : 80);
+}
+
+if (typeof window !== "undefined" && "speechSynthesis" in window) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 }

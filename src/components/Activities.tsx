@@ -7,7 +7,7 @@ function Listen({ text, slow = true }: { text: string; slow?: boolean }) {
   return (
     <span className="flex gap-1">
       <button onClick={() => speak(text)} aria-label="Écouter" className="rounded-full bg-primary p-2 text-primary-foreground"><Volume2 className="size-4" /></button>
-      {slow && <button onClick={() => speak(text, 0.55)} aria-label="Écouter lentement" className="rounded-full bg-secondary p-2 text-secondary-foreground"><Snail className="size-4" /></button>}
+      {slow && <button onClick={() => speak(text, 0.7)} aria-label="Écouter lentement" className="rounded-full bg-secondary p-2 text-secondary-foreground"><Snail className="size-4" /></button>}
     </span>
   );
 }
