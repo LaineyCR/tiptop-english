@@ -2,6 +2,7 @@
 export type Phrase = { en: string; fr: string; tip?: string };
 export type Activity =
   | { kind: "bridge"; title: string; fr: string[]; rule?: { label: string; text: string }[] }
+  | { kind: "vocab"; title: string; frIntro: string; chunks: { en: string; emoji: string }[] }
   | { kind: "listen"; title: string; frIntro: string; phrases: Phrase[] }
   | { kind: "choice"; title: string; frIntro: string; questions: { prompt: string; promptFr?: string; options: string[]; answer: number; why: string }[] }
   | { kind: "build"; title: string; frIntro: string; items: { fr: string; words: string[]; answer: string }[] }
