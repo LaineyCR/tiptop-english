@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as ConnexionRouteImport } from './routes/connexion'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedCoachRouteImport } from './routes/_authenticated/coach'
 import { Route as AuthenticatedCoachImportRouteImport } from './routes/_authenticated/coach-import'
 import { Route as DayDayRouteImport } from './routes/day.$day'
@@ -31,6 +32,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const ConnexionRoute = ConnexionRouteImport.update({
   id: '/connexion',
   path: '/connexion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedCoachRoute = AuthenticatedCoachRouteImport.update({
@@ -69,6 +75,7 @@ const PlayIdDayRoute = PlayIdDayRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/connexion': typeof ConnexionRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/coach': typeof AuthenticatedCoachRoute
   '/coach-import': typeof AuthenticatedCoachImportRoute
   '/day/$day': typeof DayDayRoute
@@ -79,6 +86,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/connexion': typeof ConnexionRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/coach': typeof AuthenticatedCoachRoute
   '/coach-import': typeof AuthenticatedCoachImportRoute
   '/day/$day': typeof DayDayRoute
@@ -91,6 +99,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/connexion': typeof ConnexionRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/coach': typeof AuthenticatedCoachRoute
   '/_authenticated/coach-import': typeof AuthenticatedCoachImportRoute
   '/day/$day': typeof DayDayRoute
@@ -103,6 +112,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/connexion'
+    | '/reset-password'
     | '/coach'
     | '/coach-import'
     | '/day/$day'
@@ -113,6 +123,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/connexion'
+    | '/reset-password'
     | '/coach'
     | '/coach-import'
     | '/day/$day'
@@ -124,6 +135,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/connexion'
+    | '/reset-password'
     | '/_authenticated/coach'
     | '/_authenticated/coach-import'
     | '/day/$day'
@@ -136,6 +148,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   ConnexionRoute: typeof ConnexionRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   DayDayRoute: typeof DayDayRoute
   MissionIdRoute: typeof MissionIdRoute
   PlayIdDayRoute: typeof PlayIdDayRoute
@@ -162,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/connexion'
       fullPath: '/connexion'
       preLoaderRoute: typeof ConnexionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/coach': {
@@ -228,6 +248,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   ConnexionRoute: ConnexionRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   DayDayRoute: DayDayRoute,
   MissionIdRoute: MissionIdRoute,
   PlayIdDayRoute: PlayIdDayRoute,
