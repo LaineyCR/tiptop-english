@@ -36,9 +36,9 @@ function CoachHome() {
 function Library() {
   const { data, isLoading } = useQuery({
     queryKey: ["coach-themes"],
-    queryFn: async () => (await supabase.from("themes").select("id, grade, term, title, status, created_at").order("grade").order("term").order("created_at")).data ?? [],
+    queryFn: async () => (await supabase.from("themes").select("id, grade, term, title, status, created_at, days").order("grade").order("term").order("created_at")).data ?? [],
   });
-  const rows = [{ id: BUILTIN.id, grade: BUILTIN.grade, term: BUILTIN.term, title: BUILTIN.titleFr, status: "intégrée" }, ...(data ?? [])];
+  const rows = [{ id: BUILTIN.id, grade: BUILTIN.grade, term: BUILTIN.term, title: BUILTIN.titleFr, status: "intégrée", days: BUILTIN.days as unknown }, ...(data ?? [])];
   const groups = new Map<string, typeof rows>();
   rows.forEach((r) => { const k = `${r.grade} · Trimestre ${r.term}`; groups.set(k, [...(groups.get(k) ?? []), r]); });
   return (
@@ -59,6 +59,7 @@ function Library() {
                     <span className={`rounded-full px-2 py-1 text-xs font-bold ${t.status === "published" ? "bg-success text-primary-foreground" : "bg-muted"}`}>{t.status === "published" ? "Publiée" : "Brouillon"}</span>
                   </Link>
                 )}
+                <DayGoals days={t.days} />
               </li>
             ))}
           </ul>
@@ -68,7 +69,27 @@ function Library() {
   );
 }
 
+function DayGoals({ days }: { days: unknown }) {
+  const list = Array.isArray(days) ? (days as { day: number; emoji?: string; titleFr?: string; goalFr?: string }[]) : [];
+  if (!list.length) return null;
+  return (
+    <ol className="mt-1 space-y-1 px-4 pb-2 text-sm">
+      {list.map((d) => (
+        <li key={d.day}><b>Jour {d.day} {d.emoji} · {d.titleFr}</b>{d.goalFr && <span className="block text-muted-foreground">🎯 {d.goalFr}</span>}</li>
+      ))}
+    </ol>
+  );
+}
+
 function Tracking() {
+  const { data: themes } = useQuery({
+    queryKey: ["coach-themes-days"],
+    queryFn: async () => (await supabase.from("themes").select("id, days")).data ?? [],
+  });
+  const dayName = (themeId: string, day: number) => {
+    const days = themeId === BUILTIN.id ? BUILTIN.days : ((themes ?? []).find((t) => t.id === themeId)?.days as { day: number; titleFr?: string }[] | undefined);
+    return days?.find((d) => d.day === day)?.titleFr;
+  };
   const { data, isLoading } = useQuery({
     queryKey: ["completions"],
     queryFn: async () => (await supabase.from("completions").select("*").order("created_at", { ascending: false }).limit(1000)).data ?? [],
@@ -91,7 +112,7 @@ function Tracking() {
             <tbody>
               {list.map((c) => (
                 <tr key={c.id} className="border-t border-border">
-                  <td className="py-1">{c.theme_title}</td><td>{c.day}</td>
+                  <td className="py-1">{c.theme_title}</td><td>{c.day}{dayName(c.theme_id, c.day) ? ` · ${dayName(c.theme_id, c.day)}` : ""}</td>
                   <td className="font-bold">{c.score_max ? `${c.score}/${c.score_max}` : "—"}</td>
                   <td>{c.mood_before != null ? MOODS[c.mood_before] : "—"} → {c.mood_after != null ? MOODS[c.mood_after] : "—"}</td>
                   <td>{new Date(c.created_at).toLocaleDateString("fr-FR")}</td>

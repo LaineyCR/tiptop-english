@@ -5,7 +5,7 @@ import type { Day } from "./mission";
 export type SourceFile = { name: string; kind: "text" | "pdf" | "image"; data: string };
 
 const FORMAT = `Format JSON attendu : { "days": Day[] }
-Day = { "day": number, "emoji": string, "title": string (anglais), "titleFr": string, "goalFr": string, "source": string (nom de la fiche utilisée), "activities": Activity[] }
+Day = { "day": number, "emoji": string, "title": string (anglais), "titleFr": string (nom précis du sujet + point de langue, ex. « Mes sensations : BE ou HAVE ? »), "goalFr": string (objectif clair en une phrase), "source": string (nom de la fiche utilisée), "activities": Activity[] }
 Activity est l'un de :
 - { "kind":"bridge", "title":string, "fr":string[] (2-4 phrases courtes en français), "rule":[{"label":string,"text":string}] (optionnel) }
 - { "kind":"vocab", "title":"Les briques du jour", "frIntro":string, "chunks":[{"en":string,"emoji":string}] (4-6 briques, UN emoji chacun) }
