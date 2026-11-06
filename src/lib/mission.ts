@@ -14,12 +14,12 @@ export const MISSION = {
   week: 1,
   name: "Survival Week",
   nameFr: "Mission survie au collège",
-  pitchFr: "5 jours, 5 à 7 minutes par jour. Tout est expliqué en français d'abord — puis tu écoutes, tu essaies, tu parles. Zéro stress !",
+  pitchFr: "Objectif : réviser BE/HAVE, les demandes polies, la description d'image, les dates et la présentation. 5 jours, 5 à 7 minutes par jour. Tout est expliqué en français d'abord — puis tu écoutes, tu essaies, tu parles. Zéro stress !",
 };
 
 export const DAYS: Day[] = [
   {
-    day: 1, emoji: "🥶", title: "I'm cold! I have a headache!", titleFr: "Dire comment je me sens",
+    day: 1, emoji: "🥶", title: "I'm cold! I have a headache!", titleFr: "Mes sensations : BE ou HAVE ? (froid, soif, mal à…)",
     goalFr: "Savoir dire que tu as froid, chaud, soif ou mal quelque part.", source: "School Life · BE / HAVE",
     activities: [
       { kind: "bridge", title: "Le piège n°1 des Français", fr: [
@@ -55,7 +55,7 @@ export const DAYS: Day[] = [
     ],
   },
   {
-    day: 2, emoji: "🙋", title: "Could you open the window, please?", titleFr: "Demander poliment en classe",
+    day: 2, emoji: "🙋", title: "Could you open the window, please?", titleFr: "Demander poliment en classe : Can I… ? / Could you… ?",
     goalFr: "Exprimer un problème ET demander une solution, comme dans les sketches.", source: "School-life sketches",
     activities: [
       { kind: "bridge", title: "Demander sans stresser", fr: [
@@ -96,7 +96,7 @@ export const DAYS: Day[] = [
     ],
   },
   {
-    day: 3, emoji: "🖼️", title: "I can see a teacher…", titleFr: "Décrire une image",
+    day: 3, emoji: "🖼️", title: "I can see a teacher…", titleFr: "Décrire une image : I can see / There is / There are",
     goalFr: "Décrire la photo de la classe : ce que tu vois, ce qu'il y a, ce que font les gens.", source: "Description image Classroom",
     activities: [
       { kind: "bridge", title: "La recette de la description", fr: [
@@ -139,7 +139,7 @@ export const DAYS: Day[] = [
     ],
   },
   {
-    day: 4, emoji: "📅", title: "The twenty-first of August", titleFr: "Dire une date",
+    day: 4, emoji: "📅", title: "The twenty-first of August", titleFr: "Dire une date et son anniversaire : the 21st of August",
     goalFr: "Lire et dire une date à l'anglaise, et dire quand tu es né(e).", source: "Dates",
     activities: [
       { kind: "bridge", title: "On n'écrit pas comme on dit !", fr: [
@@ -175,7 +175,7 @@ export const DAYS: Day[] = [
     ],
   },
   {
-    day: 5, emoji: "👋", title: "Hi! My name is…", titleFr: "Se présenter + Boss final",
+    day: 5, emoji: "👋", title: "Hi! My name is…", titleFr: "Se présenter (nom, âge, ville, anniversaire) + Boss final",
     goalFr: "Comprendre les questions, y répondre par des phrases complètes, et battre le Boss des pièges.", source: "Introduce yourself + CO",
     activities: [
       { kind: "bridge", title: "Les mots interrogatifs", fr: [
