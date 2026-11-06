@@ -16,6 +16,7 @@ import { Route as AuthenticatedCoachRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedCoachImportRouteImport } from './routes/_authenticated/coach-import'
 import { Route as DayDayRouteImport } from './routes/day.$day'
 import { Route as MissionIdRouteImport } from './routes/mission.$id'
+import { Route as AuthenticatedCoachThemeIdRouteImport } from './routes/_authenticated/coach-theme.$id'
 import { Route as PlayIdDayRouteImport } from './routes/play.$id.$day'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,6 +54,12 @@ const MissionIdRoute = MissionIdRouteImport.update({
   path: '/mission/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCoachThemeIdRoute =
+  AuthenticatedCoachThemeIdRouteImport.update({
+    id: '/coach-theme/$id',
+    path: '/coach-theme/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const PlayIdDayRoute = PlayIdDayRouteImport.update({
   id: '/play/$id/$day',
   path: '/play/$id/$day',
@@ -66,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/coach-import': typeof AuthenticatedCoachImportRoute
   '/day/$day': typeof DayDayRoute
   '/mission/$id': typeof MissionIdRoute
+  '/coach-theme/$id': typeof AuthenticatedCoachThemeIdRoute
   '/play/$id/$day': typeof PlayIdDayRoute
 }
 export interface FileRoutesByTo {
@@ -75,6 +83,7 @@ export interface FileRoutesByTo {
   '/coach-import': typeof AuthenticatedCoachImportRoute
   '/day/$day': typeof DayDayRoute
   '/mission/$id': typeof MissionIdRoute
+  '/coach-theme/$id': typeof AuthenticatedCoachThemeIdRoute
   '/play/$id/$day': typeof PlayIdDayRoute
 }
 export interface FileRoutesById {
@@ -86,6 +95,7 @@ export interface FileRoutesById {
   '/_authenticated/coach-import': typeof AuthenticatedCoachImportRoute
   '/day/$day': typeof DayDayRoute
   '/mission/$id': typeof MissionIdRoute
+  '/_authenticated/coach-theme/$id': typeof AuthenticatedCoachThemeIdRoute
   '/play/$id/$day': typeof PlayIdDayRoute
 }
 export interface FileRouteTypes {
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/coach-import'
     | '/day/$day'
     | '/mission/$id'
+    | '/coach-theme/$id'
     | '/play/$id/$day'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/coach-import'
     | '/day/$day'
     | '/mission/$id'
+    | '/coach-theme/$id'
     | '/play/$id/$day'
   id:
     | '__root__'
@@ -116,6 +128,7 @@ export interface FileRouteTypes {
     | '/_authenticated/coach-import'
     | '/day/$day'
     | '/mission/$id'
+    | '/_authenticated/coach-theme/$id'
     | '/play/$id/$day'
   fileRoutesById: FileRoutesById
 }
@@ -179,6 +192,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MissionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/coach-theme/$id': {
+      id: '/_authenticated/coach-theme/$id'
+      path: '/coach-theme/$id'
+      fullPath: '/coach-theme/$id'
+      preLoaderRoute: typeof AuthenticatedCoachThemeIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/play/$id/$day': {
       id: '/play/$id/$day'
       path: '/play/$id/$day'
@@ -192,11 +212,13 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedCoachRoute: typeof AuthenticatedCoachRoute
   AuthenticatedCoachImportRoute: typeof AuthenticatedCoachImportRoute
+  AuthenticatedCoachThemeIdRoute: typeof AuthenticatedCoachThemeIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCoachRoute: AuthenticatedCoachRoute,
   AuthenticatedCoachImportRoute: AuthenticatedCoachImportRoute,
+  AuthenticatedCoachThemeIdRoute: AuthenticatedCoachThemeIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
