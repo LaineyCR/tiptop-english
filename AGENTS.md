@@ -30,7 +30,9 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Lesson content lives as typed data in src/lib/mission.ts; screens render it generically so new weeks/grades are data-only additions.
-- Progress is stored in localStorage and recordings never leave the device, until consent/storage is decided.
+- Lesson content types live in src/lib/mission.ts (validated by src/lib/mission-schema.ts); Week 1 is built in, imported missions are rows in the `themes` table with the same Day[] JSON, so screens render any mission generically.
+- AI drafting runs server-side in src/lib/generate.server.ts via coach-only server functions; .docx text is extracted in the browser, PDFs/images are sent to the model directly.
+- Students have no accounts: first name + device id in localStorage; completed days are inserted into `completions` (anon insert, coach-only read). Recordings never leave the device.
+- Coach access = `coach` row in user_roles (first account auto-assigned by trigger); coach pages live under src/routes/_authenticated/.
 - The product/learning specification lives in SPEC.md at the project root; update it in the same change as any learning-model or content-structure change.
 - Every day follows the 3-step spiral (bridge in French → vocab chunks audio+emoji → practice/mission in English); new days must include a `vocab` activity.
