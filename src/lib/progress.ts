@@ -1,25 +1,53 @@
 import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
-const KEY = "tiptop-go-progress-v1";
 export type Progress = { done: number[]; confidence: Record<number, number> };
 const empty: Progress = { done: [], confidence: {} };
+// Week 1 keeps its original key so earlier test progress is preserved.
+const keyFor = (themeId: string) => (themeId === "survie" ? "tiptop-go-progress-v1" : `tiptop-go-progress-${themeId}`);
 
-function read(): Progress {
-  try { return { ...empty, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return empty; }
+function read(themeId: string): Progress {
+  try { return { ...empty, ...JSON.parse(localStorage.getItem(keyFor(themeId)) || "{}") }; } catch { return empty; }
 }
 
-export function useProgress() {
+export function useProgress(themeId: string) {
   const [p, setP] = useState<Progress>(empty);
-  useEffect(() => setP(read()), []);
-  const save = (next: Progress) => { localStorage.setItem(KEY, JSON.stringify(next)); setP(next); };
+  useEffect(() => setP(read(themeId)), [themeId]);
+  const save = (next: Progress) => { localStorage.setItem(keyFor(themeId), JSON.stringify(next)); setP(next); };
   return {
     progress: p,
     complete: (day: number, confidence: number) => {
-      const cur = read();
+      const cur = read(themeId);
       save({ done: Array.from(new Set([...cur.done, day])), confidence: { ...cur.confidence, [day]: confidence } });
     },
     reset: () => save(empty),
   };
+}
+
+// ---- Student identity: first name only, kept on this device ----
+const NAME_KEY = "tiptop-go-student";
+export type Student = { name: string; deviceId: string; grade: string; term: number };
+
+export function useStudent() {
+  const [s, setS] = useState<Student | null | undefined>(undefined);
+  useEffect(() => {
+    try { setS(JSON.parse(localStorage.getItem(NAME_KEY) || "null")); } catch { setS(null); }
+  }, []);
+  const save = (next: Omit<Student, "deviceId">) => {
+    const prev = s ?? null;
+    const full: Student = { ...next, deviceId: prev?.deviceId ?? crypto.randomUUID() };
+    localStorage.setItem(NAME_KEY, JSON.stringify(full));
+    setS(full);
+  };
+  return { student: s, save };
+}
+
+export async function recordCompletion(c: { student: Student; themeId: string; themeTitle: string; day: number; moodBefore: number | null; moodAfter: number | null }) {
+  const { error } = await supabase.from("completions").insert({
+    student_name: c.student.name.slice(0, 40), device_id: c.student.deviceId, theme_id: c.themeId,
+    theme_title: c.themeTitle.slice(0, 200), day: c.day, mood_before: c.moodBefore, mood_after: c.moodAfter,
+  });
+  if (error) console.error("completion not saved", error);
 }
 
 export function speak(text: string, rate = 0.9) {

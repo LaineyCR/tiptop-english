@@ -10,43 +10,135 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as ConnexionRouteImport } from './routes/connexion'
+import { Route as AuthenticatedCoachRouteImport } from './routes/_authenticated/coach'
+import { Route as AuthenticatedCoachImportRouteImport } from './routes/_authenticated/coach-import'
 import { Route as DayDayRouteImport } from './routes/day.$day'
+import { Route as MissionIdRouteImport } from './routes/mission.$id'
+import { Route as AuthenticatedCoachThemeIdRouteImport } from './routes/_authenticated/coach-theme.$id'
+import { Route as PlayIdDayRouteImport } from './routes/play.$id.$day'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConnexionRoute = ConnexionRouteImport.update({
+  id: '/connexion',
+  path: '/connexion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedCoachRoute = AuthenticatedCoachRouteImport.update({
+  id: '/coach',
+  path: '/coach',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCoachImportRoute =
+  AuthenticatedCoachImportRouteImport.update({
+    id: '/coach-import',
+    path: '/coach-import',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const DayDayRoute = DayDayRouteImport.update({
   id: '/day/$day',
   path: '/day/$day',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MissionIdRoute = MissionIdRouteImport.update({
+  id: '/mission/$id',
+  path: '/mission/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedCoachThemeIdRoute =
+  AuthenticatedCoachThemeIdRouteImport.update({
+    id: '/coach-theme/$id',
+    path: '/coach-theme/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const PlayIdDayRoute = PlayIdDayRouteImport.update({
+  id: '/play/$id/$day',
+  path: '/play/$id/$day',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/connexion': typeof ConnexionRoute
+  '/coach': typeof AuthenticatedCoachRoute
+  '/coach-import': typeof AuthenticatedCoachImportRoute
   '/day/$day': typeof DayDayRoute
+  '/mission/$id': typeof MissionIdRoute
+  '/coach-theme/$id': typeof AuthenticatedCoachThemeIdRoute
+  '/play/$id/$day': typeof PlayIdDayRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/connexion': typeof ConnexionRoute
+  '/coach': typeof AuthenticatedCoachRoute
+  '/coach-import': typeof AuthenticatedCoachImportRoute
   '/day/$day': typeof DayDayRoute
+  '/mission/$id': typeof MissionIdRoute
+  '/coach-theme/$id': typeof AuthenticatedCoachThemeIdRoute
+  '/play/$id/$day': typeof PlayIdDayRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/connexion': typeof ConnexionRoute
+  '/_authenticated/coach': typeof AuthenticatedCoachRoute
+  '/_authenticated/coach-import': typeof AuthenticatedCoachImportRoute
   '/day/$day': typeof DayDayRoute
+  '/mission/$id': typeof MissionIdRoute
+  '/_authenticated/coach-theme/$id': typeof AuthenticatedCoachThemeIdRoute
+  '/play/$id/$day': typeof PlayIdDayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/day/$day'
+  fullPaths:
+    | '/'
+    | '/connexion'
+    | '/coach'
+    | '/coach-import'
+    | '/day/$day'
+    | '/mission/$id'
+    | '/coach-theme/$id'
+    | '/play/$id/$day'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/day/$day'
-  id: '__root__' | '/' | '/day/$day'
+  to:
+    | '/'
+    | '/connexion'
+    | '/coach'
+    | '/coach-import'
+    | '/day/$day'
+    | '/mission/$id'
+    | '/coach-theme/$id'
+    | '/play/$id/$day'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/connexion'
+    | '/_authenticated/coach'
+    | '/_authenticated/coach-import'
+    | '/day/$day'
+    | '/mission/$id'
+    | '/_authenticated/coach-theme/$id'
+    | '/play/$id/$day'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  ConnexionRoute: typeof ConnexionRoute
   DayDayRoute: typeof DayDayRoute
+  MissionIdRoute: typeof MissionIdRoute
+  PlayIdDayRoute: typeof PlayIdDayRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +150,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/connexion': {
+      id: '/connexion'
+      path: '/connexion'
+      fullPath: '/connexion'
+      preLoaderRoute: typeof ConnexionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/coach': {
+      id: '/_authenticated/coach'
+      path: '/coach'
+      fullPath: '/coach'
+      preLoaderRoute: typeof AuthenticatedCoachRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/coach-import': {
+      id: '/_authenticated/coach-import'
+      path: '/coach-import'
+      fullPath: '/coach-import'
+      preLoaderRoute: typeof AuthenticatedCoachImportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/day/$day': {
       id: '/day/$day'
       path: '/day/$day'
@@ -65,12 +185,52 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DayDayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mission/$id': {
+      id: '/mission/$id'
+      path: '/mission/$id'
+      fullPath: '/mission/$id'
+      preLoaderRoute: typeof MissionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/coach-theme/$id': {
+      id: '/_authenticated/coach-theme/$id'
+      path: '/coach-theme/$id'
+      fullPath: '/coach-theme/$id'
+      preLoaderRoute: typeof AuthenticatedCoachThemeIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/play/$id/$day': {
+      id: '/play/$id/$day'
+      path: '/play/$id/$day'
+      fullPath: '/play/$id/$day'
+      preLoaderRoute: typeof PlayIdDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCoachRoute: typeof AuthenticatedCoachRoute
+  AuthenticatedCoachImportRoute: typeof AuthenticatedCoachImportRoute
+  AuthenticatedCoachThemeIdRoute: typeof AuthenticatedCoachThemeIdRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCoachRoute: AuthenticatedCoachRoute,
+  AuthenticatedCoachImportRoute: AuthenticatedCoachImportRoute,
+  AuthenticatedCoachThemeIdRoute: AuthenticatedCoachThemeIdRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  ConnexionRoute: ConnexionRoute,
   DayDayRoute: DayDayRoute,
+  MissionIdRoute: MissionIdRoute,
+  PlayIdDayRoute: PlayIdDayRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

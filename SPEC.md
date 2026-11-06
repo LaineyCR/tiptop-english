@@ -64,15 +64,27 @@ Built from the 5ème Term 1 class documents.
 
 ## 4. Technical rules
 
-- Lesson content is typed data in `src/lib/mission.ts`; screens render it
-  generically. New weeks/grades = data-only additions.
+- Lesson content types live in `src/lib/mission.ts` (Week 1 "Survie" ships
+  built in). New missions are imported by the coach and stored in Lovable
+  Cloud, organised Classe → Trimestre → Thème.
+- **Import flow (coach only):** upload class sheets (.docx, PDF, photos) → AI
+  drafts a 5-day mission following the 3-step spiral → coach reviews, edits,
+  previews, can redo one day with a note → publish / unpublish.
+- **Revise, don't re-teach:** imported missions reinforce what was taught in
+  class. French bridges recall the essentials and the French trap in 2–4
+  sentences; the AI may only use content from the coach's sheets.
+- **Students:** free access, no password. First name (mandatory), class and
+  term are kept on the device. Each completed day is sent with the first
+  name (theme, day, mood before/after, date) to the coach's "Qui a fait quoi"
+  view. Same first name = add an initial.
 - Activity kinds: `bridge`, `vocab`, `listen`, `choice`, `build`, `speak`.
 - Text-to-speech: device speechSynthesis, en-GB, female voice preferred,
   rate 0.9 (slow mode 0.7). Voice quality depends on the device.
-- Progress (completed days, mood) lives in localStorage on the device only.
+- Progress per mission lives in localStorage; completed days are also
+  recorded (first name only) for the coach.
 - Voice recordings never leave the device and are discarded on page exit.
-- No accounts, no backend, no data collection — pending a consent/privacy
-  decision.
+- Coach account: the first account created becomes the coach; nobody else
+  gets access.
 
 ## 5. Open decisions
 
