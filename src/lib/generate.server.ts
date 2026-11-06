@@ -49,7 +49,7 @@ export async function draftMission(opts: { title: string; grade: string; term: n
   return daysSchema.parse(raw.days) as Day[];
 }
 
-export async function redraftDay(opts: { title: string; grade: string; day: Day; files: SourceFile[]; note?: string }): Promise<Day> {
+export async function redraftDay(opts: { title: string; grade: string; day: Day; files: SourceFile[]; note?: string | undefined }): Promise<Day> {
   const raw = (await ask(`Refais uniquement le jour ${opts.day.day} du thème « ${opts.title} » (${opts.grade}). Version actuelle : ${JSON.stringify(opts.day)}. ${opts.note ? `Demande de la coach : ${opts.note}` : "Propose une meilleure version."} Renvoie { "days": [ce seul jour] }.`, opts.files)) as { days?: unknown[] };
   return daySchema.parse({ ...(raw.days?.[0] as object), day: opts.day.day }) as Day;
 }
