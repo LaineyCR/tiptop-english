@@ -18,7 +18,10 @@ function CoachHome() {
     <main className="mx-auto min-h-screen max-w-3xl px-5 pb-16 pt-8">
       <header className="flex items-center justify-between">
         <p className="font-display text-2xl">TipTop<span className="text-accent">Go!</span> <span className="text-base text-muted-foreground">· Coach</span></p>
-        <button onClick={() => supabase.auth.signOut().then(() => location.assign("/"))} className="flex items-center gap-1 text-sm text-muted-foreground"><LogOut className="size-4" /> Déconnexion</button>
+        <div className="flex items-center gap-3">
+          <Link to="/" className="rounded-full bg-secondary px-3 py-1.5 text-xs font-bold text-secondary-foreground">Espace élève</Link>
+          <button onClick={() => supabase.auth.signOut().then(() => location.assign("/"))} className="flex items-center gap-1 text-sm text-muted-foreground"><LogOut className="size-4" /> Déconnexion</button>
+        </div>
       </header>
       <div className="mt-6 flex gap-2">
         {([["lib", "Ma bibliothèque"], ["suivi", "Qui a fait quoi"]] as const).map(([k, l]) => (
