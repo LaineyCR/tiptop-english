@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DayDayRouteImport } from './routes/day.$day'
+import { Route as MissionIdRouteImport } from './routes/mission.$id'
+import { Route as PlayIdDayRouteImport } from './routes/play.$id.$day'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +24,49 @@ const DayDayRoute = DayDayRouteImport.update({
   path: '/day/$day',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MissionIdRoute = MissionIdRouteImport.update({
+  id: '/mission/$id',
+  path: '/mission/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayIdDayRoute = PlayIdDayRouteImport.update({
+  id: '/play/$id/$day',
+  path: '/play/$id/$day',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/day/$day': typeof DayDayRoute
+  '/mission/$id': typeof MissionIdRoute
+  '/play/$id/$day': typeof PlayIdDayRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/day/$day': typeof DayDayRoute
+  '/mission/$id': typeof MissionIdRoute
+  '/play/$id/$day': typeof PlayIdDayRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/day/$day': typeof DayDayRoute
+  '/mission/$id': typeof MissionIdRoute
+  '/play/$id/$day': typeof PlayIdDayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/day/$day'
+  fullPaths: '/' | '/day/$day' | '/mission/$id' | '/play/$id/$day'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/day/$day'
-  id: '__root__' | '/' | '/day/$day'
+  to: '/' | '/day/$day' | '/mission/$id' | '/play/$id/$day'
+  id: '__root__' | '/' | '/day/$day' | '/mission/$id' | '/play/$id/$day'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DayDayRoute: typeof DayDayRoute
+  MissionIdRoute: typeof MissionIdRoute
+  PlayIdDayRoute: typeof PlayIdDayRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +85,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DayDayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mission/$id': {
+      id: '/mission/$id'
+      path: '/mission/$id'
+      fullPath: '/mission/$id'
+      preLoaderRoute: typeof MissionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/play/$id/$day': {
+      id: '/play/$id/$day'
+      path: '/play/$id/$day'
+      fullPath: '/play/$id/$day'
+      preLoaderRoute: typeof PlayIdDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DayDayRoute: DayDayRoute,
+  MissionIdRoute: MissionIdRoute,
+  PlayIdDayRoute: PlayIdDayRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
