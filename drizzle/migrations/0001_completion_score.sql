@@ -1,0 +1,1 @@
+ALTER TABLE public.completions ADD COLUMN score smallint CHECK (score >= 0 AND score <= 200), ADD COLUMN score_max smallint CHECK (score_max >= 0 AND score_max <= 200);

@@ -22,6 +22,8 @@ export type Database = {
           id: string
           mood_after: number | null
           mood_before: number | null
+          score: number | null
+          score_max: number | null
           student_name: string
           theme_id: string
           theme_title: string
@@ -33,6 +35,8 @@ export type Database = {
           id?: string
           mood_after?: number | null
           mood_before?: number | null
+          score?: number | null
+          score_max?: number | null
           student_name: string
           theme_id: string
           theme_title?: string
@@ -44,6 +48,8 @@ export type Database = {
           id?: string
           mood_after?: number | null
           mood_before?: number | null
+          score?: number | null
+          score_max?: number | null
           student_name?: string
           theme_id?: string
           theme_title?: string

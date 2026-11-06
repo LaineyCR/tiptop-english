@@ -85,12 +85,14 @@ function Tracking() {
             <h3 className="font-display text-2xl">{name}</h3>
             <span className="text-xs text-muted-foreground">Dernière activité : {new Date(list[0]!.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
           </div>
+          <MissionTotals list={list} />
           <table className="mt-3 w-full text-sm">
-            <thead className="text-left text-muted-foreground"><tr><th>Mission</th><th>Jour</th><th>Humeur avant → après</th><th>Date</th></tr></thead>
+            <thead className="text-left text-muted-foreground"><tr><th>Mission</th><th>Jour</th><th>Score</th><th>Humeur avant → après</th><th>Date</th></tr></thead>
             <tbody>
               {list.map((c) => (
                 <tr key={c.id} className="border-t border-border">
                   <td className="py-1">{c.theme_title}</td><td>{c.day}</td>
+                  <td className="font-bold">{c.score_max ? `${c.score}/${c.score_max}` : "—"}</td>
                   <td>{c.mood_before != null ? MOODS[c.mood_before] : "—"} → {c.mood_after != null ? MOODS[c.mood_after] : "—"}</td>
                   <td>{new Date(c.created_at).toLocaleDateString("fr-FR")}</td>
                 </tr>
@@ -100,5 +102,19 @@ function Tracking() {
         </div>
       ))}
     </section>
+  );
+}
+
+function MissionTotals({ list }: { list: { theme_title: string; day: number; score: number | null; score_max: number | null }[] }) {
+  const m = new Map<string, { ok: number; total: number; days: Set<number> }>();
+  list.forEach((c) => { const t = m.get(c.theme_title) ?? { ok: 0, total: 0, days: new Set<number>() }; t.days.add(c.day); if (c.score_max) { t.ok += c.score ?? 0; t.total += c.score_max; } m.set(c.theme_title, t); });
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      {[...m].map(([t, v]) => (
+        <span key={t} className="rounded-xl bg-secondary px-3 py-2 text-sm text-secondary-foreground">
+          <b>{t}</b> · {v.days.size}/5 jours · {v.total ? `⭐ ${v.ok}/${v.total} (${Math.round((100 * v.ok) / v.total)} %)` : "pas encore de score"}
+        </span>
+      ))}
+    </div>
   );
 }

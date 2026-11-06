@@ -1,3 +1,4 @@
+import { vocabImage } from "@/lib/vocab-images";
 import { useRef, useState } from "react";
 import { Volume2, Snail, Languages, Mic, Square, Play, Check, X, RotateCcw } from "lucide-react";
 import type { Activity, Phrase } from "@/lib/mission";
@@ -30,7 +31,7 @@ function PhraseRow({ p }: { p: Phrase }) {
   );
 }
 
-function Vocab({ a, onDone }: { a: Extract<Activity, { kind: "vocab" }>; onDone: () => void }) {
+function Vocab({ a, onDone }: { a: Extract<Activity, { kind: "vocab" }>; onDone: (r?: Score) => void }) {
   const [phase, setPhase] = useState<"discover" | "play">("discover");
   const [round, setRound] = useState(0);
   const [target, setTarget] = useState(() => Math.floor(Math.random() * a.chunks.length));
@@ -46,7 +47,7 @@ function Vocab({ a, onDone }: { a: Extract<Activity, { kind: "vocab" }>; onDone:
     if (k === target) { setScore(score + 1); speak(a.chunks[k]!.en); }
   };
   const next = () => {
-    if (round === rounds - 1) return onDone();
+    if (round === rounds - 1) return onDone({ ok: score, total: rounds });
     const rest = a.chunks.map((_, k) => k).filter((k) => k !== target);
     const nextTarget = rest[Math.floor(Math.random() * rest.length)]!;
     setTarget(nextTarget);
@@ -61,7 +62,7 @@ function Vocab({ a, onDone }: { a: Extract<Activity, { kind: "vocab" }>; onDone:
         <div className="grid grid-cols-2 gap-3">
           {a.chunks.map((c, k) => (
             <button key={c.en} onClick={() => hear(k)} className="flex flex-col items-center gap-1 rounded-2xl border-2 border-border bg-card p-4 transition hover:-translate-y-0.5">
-              <span className="text-4xl">{c.emoji}</span>
+              <Pic c={c} size="h-24" />
               <span className="font-semibold">{c.en}</span>
               <Volume2 className="size-4 text-muted-foreground" />
             </button>
@@ -82,8 +83,8 @@ function Vocab({ a, onDone }: { a: Extract<Activity, { kind: "vocab" }>; onDone:
           const state = pick === null ? "" : k === target ? "border-success bg-success/15" : k === pick ? "border-destructive bg-destructive/10" : "opacity-50";
           return (
             <button key={c.en} disabled={pick !== null} onClick={() => choose(k)}
-              className={`grid place-items-center rounded-2xl border-2 border-border bg-card p-5 text-5xl transition ${state}`}>
-              {c.emoji}
+              className={`grid place-items-center overflow-hidden rounded-2xl border-2 border-border bg-card p-2 text-5xl transition ${state}`}>
+              <Pic c={c} size="h-28" />
             </button>
           );
         })}
@@ -102,8 +103,9 @@ function Vocab({ a, onDone }: { a: Extract<Activity, { kind: "vocab" }>; onDone:
   );
 }
 
-function Choice({ a, onDone }: { a: Extract<Activity, { kind: "choice" }>; onDone: () => void }) {
+function Choice({ a, onDone }: { a: Extract<Activity, { kind: "choice" }>; onDone: (r?: Score) => void }) {
   const [i, setI] = useState(0);
+  const [ok, setOk] = useState(0);
   const [pick, setPick] = useState<number | null>(null);
   const q = a.questions[i]!;
   const last = i === a.questions.length - 1;
@@ -115,7 +117,7 @@ function Choice({ a, onDone }: { a: Extract<Activity, { kind: "choice" }>; onDon
         {q.options.map((o, k) => {
           const state = pick === null ? "" : k === q.answer ? "border-success bg-success/15" : k === pick ? "border-destructive bg-destructive/10" : "opacity-50";
           return (
-            <button key={o} disabled={pick !== null} onClick={() => { setPick(k); speak(q.options[q.answer] ?? ""); }}
+            <button key={o} disabled={pick !== null} onClick={() => { setPick(k); if (k === q.answer) setOk(ok + 1); speak(q.options[q.answer] ?? ""); }}
               className={`flex items-center justify-between rounded-2xl border-2 border-border bg-card p-4 text-left text-lg font-semibold transition ${state}`}>
               {o}
               {pick !== null && k === q.answer && <Check className="text-success" />}
@@ -127,7 +129,7 @@ function Choice({ a, onDone }: { a: Extract<Activity, { kind: "choice" }>; onDon
       {pick !== null && (
         <div className="space-y-3">
           <p className="rounded-xl bg-muted p-3 text-sm">{pick === q.answer ? "✨ Bravo ! " : "Pas grave, c'est comme ça qu'on apprend. "}{q.why}</p>
-          <button onClick={() => (last ? onDone() : (setI(i + 1), setPick(null)))} className="w-full rounded-2xl bg-primary py-3 font-bold text-primary-foreground">
+          <button onClick={() => (last ? onDone({ ok, total: a.questions.length }) : (setI(i + 1), setPick(null)))} className="w-full rounded-2xl bg-primary py-3 font-bold text-primary-foreground">
             {last ? "Terminer" : "Suivante →"}
           </button>
         </div>
@@ -136,14 +138,17 @@ function Choice({ a, onDone }: { a: Extract<Activity, { kind: "choice" }>; onDon
   );
 }
 
-function Build({ a, onDone }: { a: Extract<Activity, { kind: "build" }>; onDone: () => void }) {
+function Build({ a, onDone }: { a: Extract<Activity, { kind: "build" }>; onDone: (r?: Score) => void }) {
   const [i, setI] = useState(0);
+  const [good, setGood] = useState(0);
+  const [tried, setTried] = useState(false);
   const [chosen, setChosen] = useState<number[]>([]);
   const it = a.items[i]!;
   const sentence = chosen.map((k) => it.words[k]).join(" ");
   const full = chosen.length === it.words.length;
   const ok = sentence === it.answer;
-  const next = () => { if (i === a.items.length - 1) onDone(); else { setI(i + 1); setChosen([]); } };
+  const firstOk = !tried && ok ? 1 : 0;
+  const next = () => { if (i === a.items.length - 1) onDone({ ok: good + firstOk, total: a.items.length }); else { setGood(good + firstOk); setTried(false); setI(i + 1); setChosen([]); } };
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">🇫🇷 {it.fr}</p>
@@ -159,7 +164,7 @@ function Build({ a, onDone }: { a: Extract<Activity, { kind: "build" }>; onDone:
           <p className="rounded-xl bg-muted p-3 text-sm">{ok ? "✨ Parfait !" : `Presque ! La bonne phrase : ${it.answer}`}</p>
           <div className="flex gap-2">
             <Listen text={it.answer} />
-            {!ok && <button onClick={() => setChosen([])} className="flex flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-border py-3 font-bold"><RotateCcw className="size-4" />Réessayer</button>}
+            {!ok && <button onClick={() => { setTried(true); setChosen([]); }} className="flex flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-border py-3 font-bold"><RotateCcw className="size-4" />Réessayer</button>}
             <button onClick={next} className="flex-1 rounded-2xl bg-primary py-3 font-bold text-primary-foreground">Suivante →</button>
           </div>
         </div>
@@ -223,9 +228,16 @@ function Recorder({ fr, model }: { fr: string; model: string }) {
   );
 }
 
-export function ActivityView({ a, onDone }: { a: Activity; onDone: () => void }) {
+export type Score = { ok: number; total: number };
+
+function Pic({ c, size }: { c: { en: string; emoji: string }; size: string }) {
+  const src = vocabImage(c.en);
+  return src ? <img src={src} alt="" loading="lazy" width={816} height={816} className={`${size} w-auto rounded-xl object-cover`} /> : <span className="text-5xl">{c.emoji}</span>;
+}
+
+export function ActivityView({ a, onDone }: { a: Activity; onDone: (r?: Score) => void }) {
   const Next = ({ label = "Continuer →" }: { label?: string }) => (
-    <button onClick={onDone} className="w-full rounded-2xl bg-primary py-3 font-bold text-primary-foreground">{label}</button>
+    <button onClick={() => onDone()} className="w-full rounded-2xl bg-primary py-3 font-bold text-primary-foreground">{label}</button>
   );
   if (a.kind === "bridge")
     return (

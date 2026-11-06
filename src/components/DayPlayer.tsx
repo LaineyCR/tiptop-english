@@ -11,6 +11,7 @@ const MOODS = ["😰", "😕", "🙂", "😄"];
 export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; preview?: boolean }) {
   const [step, setStep] = useState(-1);
   const [moodBefore, setMoodBefore] = useState<number | null>(null);
+  const [score, setScore] = useState({ ok: 0, total: 0 });
   const [mood, setMood] = useState<number | null>(null);
   const { complete } = useProgress(theme.id);
   const { student } = useStudent();
@@ -20,7 +21,7 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
   const finish = () => {
     if (preview) { setStep(-1); return; }
     complete(day.day, mood ?? 2);
-    if (student) void recordCompletion({ student, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, moodBefore, moodAfter: mood });
+    if (student) void recordCompletion({ student, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, moodBefore, moodAfter: mood, score: score.total ? score : null });
     nav({ to: "/mission/$id", params: { id: theme.id } });
   };
 
@@ -42,14 +43,15 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
             <p className="text-lg">🎯 {day.goalFr}</p>
             <p className="text-sm text-muted-foreground">Avant de commencer : comment tu te sens pour parler anglais aujourd'hui ?</p>
             <MoodPicker value={moodBefore} onChange={setMoodBefore} />
-            <button onClick={() => setStep(0)} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">C'est parti !</button>
+            <button onClick={() => { setScore({ ok: 0, total: 0 }); setStep(0); }} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">C'est parti !</button>
           </div>
         )}
-        {step >= 0 && step < total && <ActivityView key={step} a={day.activities[step]!} onDone={() => setStep(step + 1)} />}
+        {step >= 0 && step < total && <ActivityView key={step} a={day.activities[step]!} onDone={(r) => { if (r) setScore((s) => ({ ok: s.ok + r.ok, total: s.total + r.total })); setStep(step + 1); }} />}
         {step === total && (
           <div className="space-y-5 text-center">
             <p className="text-7xl">🎉</p>
             <h1 className="font-display text-4xl">Well done!</h1>
+            {score.total > 0 && <p className="font-display text-3xl">⭐ {score.ok} / {score.total}</p>}
             <p className="text-lg">Tu as terminé le jour {day.day}. Et maintenant, tu te sens comment pour parler ?</p>
             <MoodPicker value={mood} onChange={setMood} />
             <button onClick={finish} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">{preview ? "Revoir l'aperçu" : "Valider ma journée"}</button>
