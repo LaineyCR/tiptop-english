@@ -14,16 +14,118 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      completions: {
+        Row: {
+          created_at: string
+          day: number
+          device_id: string
+          id: string
+          mood_after: number | null
+          mood_before: number | null
+          student_name: string
+          theme_id: string
+          theme_title: string
+        }
+        Insert: {
+          created_at?: string
+          day: number
+          device_id: string
+          id?: string
+          mood_after?: number | null
+          mood_before?: number | null
+          student_name: string
+          theme_id: string
+          theme_title?: string
+        }
+        Update: {
+          created_at?: string
+          day?: number
+          device_id?: string
+          id?: string
+          mood_after?: number | null
+          mood_before?: number | null
+          student_name?: string
+          theme_id?: string
+          theme_title?: string
+        }
+        Relationships: []
+      }
+      themes: {
+        Row: {
+          created_at: string
+          days: Json
+          grade: string
+          id: string
+          pitch_fr: string
+          source_names: string[]
+          status: string
+          term: number
+          title: string
+          title_fr: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          days?: Json
+          grade?: string
+          id?: string
+          pitch_fr?: string
+          source_names?: string[]
+          status?: string
+          term?: number
+          title: string
+          title_fr?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          days?: Json
+          grade?: string
+          id?: string
+          pitch_fr?: string
+          source_names?: string[]
+          status?: string
+          term?: number
+          title?: string
+          title_fr?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      coach_exists: { Args: never; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "coach"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +252,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["coach"],
+    },
   },
 } as const
