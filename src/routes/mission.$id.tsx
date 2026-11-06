@@ -49,6 +49,7 @@ function MissionPage() {
                 <p className="text-xs font-bold uppercase text-muted-foreground">Jour {d.day}{d.source ? ` · ${d.source}` : ""}</p>
                 <p className="font-bold">{d.titleFr}</p>
                 <p className="text-sm italic text-muted-foreground">{d.title}</p>
+                {d.goalFr && <p className="mt-1 text-sm">🎯 {d.goalFr}</p>}
               </div>
               {done ? <Check className="text-success" /> : locked ? <Lock className="size-4 text-muted-foreground" /> : null}
             </div>
