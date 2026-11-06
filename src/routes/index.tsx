@@ -53,6 +53,7 @@ function Welcome({ initial, onSave }: { initial: { name: string; grade: string; 
         </div>
         <button disabled={!clean} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground disabled:opacity-40">C'est parti !</button>
       </form>
+      <Link to="/connexion" className="mt-12 block text-center text-xs text-muted-foreground underline">Espace coach</Link>
     </main>
   );
 }
