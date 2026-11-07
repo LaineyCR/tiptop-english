@@ -3,8 +3,11 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type Progress = { done: number[]; confidence: Record<number, number> };
 const empty: Progress = { done: [], confidence: {} };
-// Week 1 keeps its original key so earlier test progress is preserved.
-const keyFor = (themeId: string) => (themeId === "survie" ? "tiptop-go-progress-v1" : `tiptop-go-progress-${themeId}`);
+// Progress belongs to the student currently signed in on this device: a new first name starts fresh (only Day 1 open).
+const currentName = () => {
+  try { return (JSON.parse(localStorage.getItem("tiptop-go-student") || "null")?.name ?? "").trim().toLowerCase(); } catch { return ""; }
+};
+const keyFor = (themeId: string) => `tiptop-go-progress-${themeId}::${currentName()}`;
 
 function read(themeId: string): Progress {
   try { return { ...empty, ...JSON.parse(localStorage.getItem(keyFor(themeId)) || "{}") }; } catch { return empty; }
