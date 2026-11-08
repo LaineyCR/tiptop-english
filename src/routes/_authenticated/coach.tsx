@@ -199,6 +199,9 @@ function Oral() {
                 {r.url ? <audio controls preload="none" src={r.url} className="w-full" /> : <p className="text-destructive">Fichier introuvable</p>}
               </td>
               <td className="py-3"><Comment id={r.id} initial={r.coach_comment ?? ""} onSaved={() => qc.invalidateQueries({ queryKey: ["recordings"] })} /></td>
+              <td className="py-3 text-right">
+                <button onClick={() => del(r)} disabled={busy} aria-label="Supprimer cet enregistrement" title="Supprimer cet enregistrement" className="p-1 text-muted-foreground hover:text-destructive disabled:opacity-40"><Trash2 className="size-4" /></button>
+              </td>
             </tr>
           ))}
         </tbody>
