@@ -45,10 +45,10 @@ export function useStudent() {
   return { student: s, save };
 }
 
-export async function recordCompletion(c: { student: Student; themeId: string; themeTitle: string; day: number; moodBefore: number | null; moodAfter: number | null; score?: { ok: number; total: number } | null }) {
+export async function recordCompletion(c: { student: Student; themeId: string; themeTitle: string; day: number; moodBefore: number | null; moodAfter: number | null; score?: { ok: number; total: number } | null; mistakes?: { q: string; expected: string; given: string }[] }) {
   const { error } = await supabase.from("completions").insert({
     student_name: c.student.name.slice(0, 40), device_id: c.student.deviceId, theme_id: c.themeId,
-    theme_title: c.themeTitle.slice(0, 200), day: c.day, mood_before: c.moodBefore, mood_after: c.moodAfter, score: c.score?.ok ?? null, score_max: c.score?.total ?? null,
+    theme_title: c.themeTitle.slice(0, 200), day: c.day, mood_before: c.moodBefore, mood_after: c.moodAfter, score: c.score?.ok ?? null, score_max: c.score?.total ?? null, mistakes: (c.mistakes ?? []).slice(0, 50),
   });
   if (error) console.error("completion not saved", error);
 }
