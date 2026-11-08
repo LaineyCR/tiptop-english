@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
-import { Plus, LogOut } from "lucide-react";
+import { Plus, LogOut, Lightbulb } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BUILTIN } from "@/lib/themes";
 
@@ -120,10 +120,10 @@ function Tracking() {
                 {Array.isArray(c.mistakes) && c.mistakes.length > 0 && (
                   <tr><td colSpan={5} className="pb-2">
                     <details className="rounded-xl bg-muted px-3 py-2">
-                      <summary className="cursor-pointer font-semibold">❌ {c.mistakes.length} erreur{c.mistakes.length > 1 ? "s" : ""} — voir le détail</summary>
+                      <summary className="cursor-pointer font-semibold"><span className="inline-flex items-center gap-1"><Lightbulb className="size-4 text-accent" /> {c.mistakes.length} point{c.mistakes.length > 1 ? "s" : ""} à retravailler — voir le détail</span></summary>
                       <ul className="mt-2 space-y-1">
                         {(c.mistakes as { q: string; expected: string; given: string }[]).map((m, k) => (
-                          <li key={k}><span className="text-muted-foreground">{m.q}</span><br />Réponse : <s className="text-destructive">{m.given || "—"}</s> → attendu : <b className="text-success">{m.expected}</b></li>
+                          <li key={k}><span className="text-muted-foreground">{m.q}</span><br />Réponse : <span className="text-muted-foreground line-through">{m.given || "—"}</span> → attendu : <b className="text-success">{m.expected}</b></li>
                         ))}
                       </ul>
                     </details>
