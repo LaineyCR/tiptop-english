@@ -179,6 +179,27 @@ function Build({ a, onDone }: { a: Extract<Activity, { kind: "build" }>; onDone:
   );
 }
 
+function MicCheck() {
+  const [state, setState] = useState<"idle" | "ok" | "denied" | "error">("idle");
+  const enable = async () => {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      s.getTracks().forEach((t) => t.stop());
+      setState("ok");
+    } catch (e) {
+      setState(e instanceof DOMException && e.name === "NotAllowedError" ? "denied" : "error");
+    }
+  };
+  if (state === "ok") return <p className="rounded-xl bg-success/15 px-3 py-2 text-sm font-semibold">🎙️ Micro prêt, tu peux t'enregistrer !</p>;
+  return (
+    <div className="space-y-2 rounded-2xl border-2 border-dashed border-border p-3 text-sm">
+      <button onClick={enable} className="flex items-center gap-2 rounded-full bg-primary px-4 py-2 font-bold text-primary-foreground"><Mic className="size-4" />Activer le micro</button>
+      {state === "denied" && <p className="text-muted-foreground">Le micro est bloqué par le navigateur. Clique sur le cadenas 🔒 dans la barre d'adresse, autorise le micro, puis réessaie.</p>}
+      {state === "error" && <p className="text-muted-foreground">Aucun micro détecté sur cet appareil. Tu peux quand même dire les phrases à voix haute !</p>}
+    </div>
+  );
+}
+
 function Recorder({ fr, model }: { fr: string; model: string }) {
   const [url, setUrl] = useState<string | null>(null);
   const [rec, setRec] = useState(false);
@@ -186,6 +207,7 @@ function Recorder({ fr, model }: { fr: string; model: string }) {
   const mr = useRef<MediaRecorder | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [err, setErr] = useState(false);
+  const [micErr, setMicErr] = useState<"" | "denied" | "error">("");
   const ctx = useContext(RecordingCtx);
   const last = useRef<Blob | null>(null);
   // Only the student's final attempt is sent, when she leaves the exercise.
@@ -216,8 +238,8 @@ function Recorder({ fr, model }: { fr: string; model: string }) {
         last.current = new Blob(chunks, { type });
         stream.getTracks().forEach((t) => t.stop());
       };
-      m.start(); mr.current = m; setRec(true);
-    } catch { alert("Le micro n'est pas disponible. Tu peux quand même dire la phrase à voix haute !"); }
+      m.start(); mr.current = m; setRec(true); setMicErr("");
+    } catch (e) { setMicErr(e instanceof DOMException && e.name === "NotAllowedError" ? "denied" : "error"); }
   };
   return (
     <div className="space-y-3 rounded-2xl border-2 border-border bg-card p-4">
@@ -233,6 +255,8 @@ function Recorder({ fr, model }: { fr: string; model: string }) {
       </div>
       <audio ref={audioRef} playsInline preload="auto" className="hidden" />
       {err && <p className="text-sm font-semibold text-destructive">Impossible de rejouer, réessaie d'enregistrer.</p>}
+      {micErr === "denied" && <p className="text-sm font-semibold text-destructive">Le micro est bloqué : clique sur le cadenas 🔒 dans la barre d'adresse pour l'autoriser, puis réessaie.</p>}
+      {micErr === "error" && <p className="text-sm font-semibold text-destructive">Le micro n'est pas disponible. Tu peux quand même dire la phrase à voix haute !</p>}
       {showModel && <div className="flex items-center gap-2 rounded-xl bg-muted p-3"><Listen text={model} /><span>{model}</span></div>}
     </div>
   );
@@ -289,7 +313,7 @@ export function ActivityView({ a, onDone }: { a: Activity; onDone: (r?: Score) =
       {a.kind === "listen" && (<><ul className="space-y-2">{a.phrases.map((p) => <PhraseRow key={p.en} p={p} />)}</ul><Next /></>)}
       {a.kind === "choice" && <Choice a={a} onDone={onDone} />}
       {a.kind === "build" && <Build a={a} onDone={onDone} />}
-      {a.kind === "speak" && (<>{a.prompts.map((p) => <Recorder key={p.model} {...p} />)}<p className="text-xs text-muted-foreground">🎙️ Tes enregistrements sont envoyés à ta coach pour qu'elle puisse t'écouter et t'aider.</p><Next /></>)}
+      {a.kind === "speak" && (<><MicCheck />{a.prompts.map((p) => <Recorder key={p.model} {...p} />)}<p className="text-xs text-muted-foreground">🎙️ Tes enregistrements sont envoyés à ta coach pour qu'elle puisse t'écouter et t'aider.</p><Next /></>)}
     </div>
   );
 }
