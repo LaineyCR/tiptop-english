@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, ChevronLeft } from "lucide-react";
 import type { Theme } from "@/lib/themes";
 import { recordCompletion, useProgress, useStudent } from "@/lib/progress";
 import { ActivityView, RecordingCtx, type Mistake } from "@/components/Activities";
@@ -18,9 +18,26 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
   const { student } = useStudent();
   const nav = useNavigate();
   const total = day.activities.length;
+  // Resume where the student left off if she leaves the day and comes back.
+  const saveKey = student ? `tiptop-go-day-${theme.id}-${day.day}::${student.name.trim().toLowerCase()}` : null;
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    if (preview || !saveKey) return;
+    try {
+      const v = JSON.parse(localStorage.getItem(saveKey) || "null");
+      if (v) { setStep(v.step); setMoodBefore(v.moodBefore); setScore(v.score); setMistakes(v.mistakes ?? []); setMood(v.mood ?? null); }
+    } catch { /* ignore */ }
+    setLoaded(true);
+  }, [saveKey, preview]);
+  useEffect(() => {
+    if (preview || !saveKey || !loaded) return;
+    if (step === -1) localStorage.removeItem(saveKey);
+    else localStorage.setItem(saveKey, JSON.stringify({ step, moodBefore, score, mistakes, mood }));
+  }, [saveKey, preview, loaded, step, moodBefore, score, mistakes, mood]);
 
   const finish = () => {
     if (preview) { setStep(-1); return; }
+    if (saveKey) localStorage.removeItem(saveKey);
     complete(day.day, mood ?? 2);
     if (student) void recordCompletion({ student, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, moodBefore, moodAfter: mood, score: score.total ? score : null, mistakes });
     nav({ to: "/mission/$id", params: { id: theme.id } });
@@ -46,6 +63,9 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
             <MoodPicker value={moodBefore} onChange={setMoodBefore} />
             <button onClick={() => { setScore({ ok: 0, total: 0 }); setMistakes([]); setStep(0); }} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">C'est parti !</button>
           </div>
+        )}
+        {step >= 0 && (
+          <button onClick={() => setStep(step - 1)} className="mb-4 flex items-center gap-1 text-sm font-semibold text-muted-foreground"><ChevronLeft className="size-4" />{step === 0 ? "Retour au début du jour" : "Étape précédente"}</button>
         )}
         {step >= 0 && step < total && <RecordingCtx.Provider value={!preview && student ? { studentName: student.name, deviceId: student.deviceId, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, dayTitle: day.titleFr } : null}><ActivityView key={step} a={day.activities[step]!} onDone={(r) => { if (r) { setScore((s) => ({ ok: s.ok + r.ok, total: s.total + r.total })); if (r.mistakes?.length) setMistakes((m) => [...m, ...r.mistakes!]); } setStep(step + 1); }} /></RecordingCtx.Provider>}
         {step === total && (

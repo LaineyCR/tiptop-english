@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
-import { Plus, LogOut, Lightbulb } from "lucide-react";
+import { Plus, LogOut, Lightbulb, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BUILTIN } from "@/lib/themes";
 
@@ -82,6 +82,13 @@ function DayGoals({ days }: { days: unknown }) {
 }
 
 function Tracking() {
+  const qc = useQueryClient();
+  const del = async (label: string, ids: string[]) => {
+    if (!confirm(`Supprimer ${label} ? Cette action est définitive.`)) return;
+    const { error } = await supabase.from("completions").delete().in("id", ids);
+    if (error) alert("La suppression a échoué, réessaie.");
+    void qc.invalidateQueries({ queryKey: ["completions"] });
+  };
   const { data: themes } = useQuery({
     queryKey: ["coach-themes-days"],
     queryFn: async () => (await supabase.from("themes").select("id, days")).data ?? [],
@@ -104,11 +111,12 @@ function Tracking() {
         <div key={name} className="rounded-2xl border-2 border-border bg-card p-4">
           <div className="flex items-baseline justify-between">
             <h3 className="font-display text-2xl">{name}</h3>
+            <button onClick={() => del(`tous les résultats de ${name}`, list.map((c) => c.id))} className="ml-auto mr-3 flex items-center gap-1 rounded-full border-2 border-border px-3 py-1 text-xs font-bold text-muted-foreground"><Trash2 className="size-3" />Tout supprimer</button>
             <span className="text-xs text-muted-foreground">Dernière activité : {new Date(list[0]!.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
           </div>
           <MissionTotals list={list} />
           <table className="mt-3 w-full text-sm">
-            <thead className="text-left text-muted-foreground"><tr><th>Mission</th><th>Jour</th><th>Score</th><th>Humeur avant → après</th><th>Date</th></tr></thead>
+            <thead className="text-left text-muted-foreground"><tr><th>Mission</th><th>Jour</th><th>Score</th><th>Humeur avant → après</th><th>Date</th><th></th></tr></thead>
             <tbody>
               {list.map((c) => (
                 <Fragment key={c.id}><tr className="border-t border-border">
@@ -116,9 +124,10 @@ function Tracking() {
                   <td className="font-bold">{c.score_max ? `${c.score}/${c.score_max}` : "—"}</td>
                   <td>{c.mood_before != null ? MOODS[c.mood_before] : "—"} → {c.mood_after != null ? MOODS[c.mood_after] : "—"}</td>
                   <td>{new Date(c.created_at).toLocaleDateString("fr-FR")}</td>
+                  <td><button onClick={() => del(`ce résultat (jour ${c.day})`, [c.id])} aria-label="Supprimer ce résultat" className="p-1 text-muted-foreground hover:text-destructive"><Trash2 className="size-4" /></button></td>
                 </tr>
                 {Array.isArray(c.mistakes) && c.mistakes.length > 0 && (
-                  <tr><td colSpan={5} className="pb-2">
+                  <tr><td colSpan={6} className="pb-2">
                     <details className="rounded-xl bg-muted px-3 py-2">
                       <summary className="cursor-pointer font-semibold"><span className="inline-flex items-center gap-1"><Lightbulb className="size-4 text-accent" /> {c.mistakes.length} point{c.mistakes.length > 1 ? "s" : ""} à retravailler — voir le détail</span></summary>
                       <ul className="mt-2 space-y-1">
