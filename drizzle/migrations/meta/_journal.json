@@ -29,6 +29,13 @@
       "when": 1794158871540,
       "tag": "0003_coach_delete_completions",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794167756892,
+      "tag": "0004_tighten_anon_insert_policies",
+      "breakpoints": true
     }
   ]
 }
