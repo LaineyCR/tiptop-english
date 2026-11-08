@@ -1,5 +1,5 @@
 import { vocabImage } from "@/lib/vocab-images";
-import { createContext, useContext, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Volume2, Snail, Languages, Mic, Square, Play, Check, X, RotateCcw } from "lucide-react";
 import type { Activity, Phrase } from "@/lib/mission";
@@ -187,6 +187,9 @@ function Recorder({ fr, model }: { fr: string; model: string }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [err, setErr] = useState(false);
   const ctx = useContext(RecordingCtx);
+  const last = useRef<Blob | null>(null);
+  // Only the student's final attempt is sent, when she leaves the exercise.
+  useEffect(() => () => { if (ctx && last.current) void saveRecording(ctx, fr, model, last.current); }, []);
   const replay = async () => {
     const a = audioRef.current;
     if (!a || !url) return;
@@ -210,7 +213,7 @@ function Recorder({ fr, model }: { fr: string; model: string }) {
         const type = m.mimeType || mimeType || "audio/mp4";
         setUrl((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(new Blob(chunks, { type })); });
         setErr(false);
-        if (ctx) void saveRecording(ctx, fr, model, new Blob(chunks, { type }));
+        last.current = new Blob(chunks, { type });
         stream.getTracks().forEach((t) => t.stop());
       };
       m.start(); mr.current = m; setRec(true);
