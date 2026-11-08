@@ -20,6 +20,7 @@ export type Database = {
           day: number
           device_id: string
           id: string
+          mistakes: Json
           mood_after: number | null
           mood_before: number | null
           score: number | null
@@ -33,6 +34,7 @@ export type Database = {
           day: number
           device_id: string
           id?: string
+          mistakes?: Json
           mood_after?: number | null
           mood_before?: number | null
           score?: number | null
@@ -46,10 +48,56 @@ export type Database = {
           day?: number
           device_id?: string
           id?: string
+          mistakes?: Json
           mood_after?: number | null
           mood_before?: number | null
           score?: number | null
           score_max?: number | null
+          student_name?: string
+          theme_id?: string
+          theme_title?: string
+        }
+        Relationships: []
+      }
+      recordings: {
+        Row: {
+          coach_comment: string | null
+          created_at: string
+          day: number
+          day_title: string | null
+          device_id: string
+          id: string
+          model: string
+          path: string
+          prompt_fr: string
+          student_name: string
+          theme_id: string
+          theme_title: string
+        }
+        Insert: {
+          coach_comment?: string | null
+          created_at?: string
+          day: number
+          day_title?: string | null
+          device_id: string
+          id?: string
+          model: string
+          path: string
+          prompt_fr: string
+          student_name: string
+          theme_id: string
+          theme_title: string
+        }
+        Update: {
+          coach_comment?: string | null
+          created_at?: string
+          day?: number
+          day_title?: string | null
+          device_id?: string
+          id?: string
+          model?: string
+          path?: string
+          prompt_fr?: string
           student_name?: string
           theme_id?: string
           theme_title?: string

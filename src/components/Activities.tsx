@@ -1,5 +1,6 @@
 import { vocabImage } from "@/lib/vocab-images";
-import { useRef, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Volume2, Snail, Languages, Mic, Square, Play, Check, X, RotateCcw } from "lucide-react";
 import type { Activity, Phrase } from "@/lib/mission";
 import { speak } from "@/lib/progress";
@@ -37,6 +38,7 @@ function Vocab({ a, onDone }: { a: Extract<Activity, { kind: "vocab" }>; onDone:
   const [target, setTarget] = useState(() => Math.floor(Math.random() * a.chunks.length));
   const [pick, setPick] = useState<number | null>(null);
   const [score, setScore] = useState(0);
+  const [errs, setErrs] = useState<Mistake[]>([]);
   const rounds = Math.min(4, a.chunks.length);
 
   const hear = (k: number) => speak(a.chunks[k]!.en);
@@ -44,10 +46,10 @@ function Vocab({ a, onDone }: { a: Extract<Activity, { kind: "vocab" }>; onDone:
   const choose = (k: number) => {
     if (pick !== null) return;
     setPick(k);
-    if (k === target) { setScore(score + 1); speak(a.chunks[k]!.en); }
+    if (k === target) { setScore(score + 1); speak(a.chunks[k]!.en); } else setErrs([...errs, { q: `${a.title} — mot entendu`, expected: a.chunks[target]!.en, given: a.chunks[k]!.en }]);
   };
   const next = () => {
-    if (round === rounds - 1) return onDone({ ok: score, total: rounds });
+    if (round === rounds - 1) return onDone({ ok: score, total: rounds, mistakes: errs });
     const rest = a.chunks.map((_, k) => k).filter((k) => k !== target);
     const nextTarget = rest[Math.floor(Math.random() * rest.length)]!;
     setTarget(nextTarget);
@@ -107,6 +109,7 @@ function Choice({ a, onDone }: { a: Extract<Activity, { kind: "choice" }>; onDon
   const [i, setI] = useState(0);
   const [ok, setOk] = useState(0);
   const [pick, setPick] = useState<number | null>(null);
+  const [errs, setErrs] = useState<Mistake[]>([]);
   const q = a.questions[i]!;
   const last = i === a.questions.length - 1;
   return (
@@ -117,7 +120,7 @@ function Choice({ a, onDone }: { a: Extract<Activity, { kind: "choice" }>; onDon
         {q.options.map((o, k) => {
           const state = pick === null ? "" : k === q.answer ? "border-success bg-success/15" : k === pick ? "border-destructive bg-destructive/10" : "opacity-50";
           return (
-            <button key={o} disabled={pick !== null} onClick={() => { setPick(k); if (k === q.answer) setOk(ok + 1); speak(q.options[q.answer] ?? ""); }}
+            <button key={o} disabled={pick !== null} onClick={() => { setPick(k); if (k === q.answer) setOk(ok + 1); else setErrs([...errs, { q: q.prompt, expected: q.options[q.answer] ?? "", given: o }]); speak(q.options[q.answer] ?? ""); }}
               className={`flex items-center justify-between rounded-2xl border-2 border-border bg-card p-4 text-left text-lg font-semibold transition ${state}`}>
               {o}
               {pick !== null && k === q.answer && <Check className="text-success" />}
@@ -129,7 +132,7 @@ function Choice({ a, onDone }: { a: Extract<Activity, { kind: "choice" }>; onDon
       {pick !== null && (
         <div className="space-y-3">
           <p className="rounded-xl bg-muted p-3 text-sm">{pick === q.answer ? "✨ Bravo ! " : "Pas grave, c'est comme ça qu'on apprend. "}{q.why}</p>
-          <button onClick={() => (last ? onDone({ ok, total: a.questions.length }) : (setI(i + 1), setPick(null)))} className="w-full rounded-2xl bg-primary py-3 font-bold text-primary-foreground">
+          <button onClick={() => (last ? onDone({ ok, total: a.questions.length, mistakes: errs }) : (setI(i + 1), setPick(null)))} className="w-full rounded-2xl bg-primary py-3 font-bold text-primary-foreground">
             {last ? "Terminer" : "Suivante →"}
           </button>
         </div>
@@ -143,12 +146,14 @@ function Build({ a, onDone }: { a: Extract<Activity, { kind: "build" }>; onDone:
   const [good, setGood] = useState(0);
   const [tried, setTried] = useState(false);
   const [chosen, setChosen] = useState<number[]>([]);
+  const [errs, setErrs] = useState<Mistake[]>([]);
   const it = a.items[i]!;
   const sentence = chosen.map((k) => it.words[k]).join(" ");
   const full = chosen.length === it.words.length;
   const ok = sentence === it.answer;
   const firstOk = !tried && ok ? 1 : 0;
-  const next = () => { if (i === a.items.length - 1) onDone({ ok: good + firstOk, total: a.items.length }); else { setGood(good + firstOk); setTried(false); setI(i + 1); setChosen([]); } };
+  const withThis = () => (!tried && full && !ok ? [...errs, { q: it.fr, expected: it.answer, given: sentence }] : errs);
+  const next = () => { const all = withThis(); if (i === a.items.length - 1) onDone({ ok: good + firstOk, total: a.items.length, mistakes: all }); else { setErrs(all); setGood(good + firstOk); setTried(false); setI(i + 1); setChosen([]); } };
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">🇫🇷 {it.fr}</p>
@@ -164,7 +169,7 @@ function Build({ a, onDone }: { a: Extract<Activity, { kind: "build" }>; onDone:
           <p className="rounded-xl bg-muted p-3 text-sm">{ok ? "✨ Parfait !" : `Presque ! La bonne phrase : ${it.answer}`}</p>
           <div className="flex gap-2">
             <Listen text={it.answer} />
-            {!ok && <button onClick={() => { setTried(true); setChosen([]); }} className="flex flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-border py-3 font-bold"><RotateCcw className="size-4" />Réessayer</button>}
+            {!ok && <button onClick={() => { setErrs(withThis()); setTried(true); setChosen([]); }} className="flex flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-border py-3 font-bold"><RotateCcw className="size-4" />Réessayer</button>}
             <button onClick={next} className="flex-1 rounded-2xl bg-primary py-3 font-bold text-primary-foreground">Suivante →</button>
           </div>
         </div>
@@ -181,6 +186,7 @@ function Recorder({ fr, model }: { fr: string; model: string }) {
   const mr = useRef<MediaRecorder | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [err, setErr] = useState(false);
+  const ctx = useContext(RecordingCtx);
   const replay = async () => {
     const a = audioRef.current;
     if (!a || !url) return;
@@ -204,6 +210,7 @@ function Recorder({ fr, model }: { fr: string; model: string }) {
         const type = m.mimeType || mimeType || "audio/mp4";
         setUrl((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(new Blob(chunks, { type })); });
         setErr(false);
+        if (ctx) void saveRecording(ctx, fr, model, new Blob(chunks, { type }));
         stream.getTracks().forEach((t) => t.stop());
       };
       m.start(); mr.current = m; setRec(true);
@@ -228,7 +235,19 @@ function Recorder({ fr, model }: { fr: string; model: string }) {
   );
 }
 
-export type Score = { ok: number; total: number };
+export type Mistake = { q: string; expected: string; given: string };
+export type Score = { ok: number; total: number; mistakes?: Mistake[] };
+export type RecordingInfo = { studentName: string; deviceId: string; themeId: string; themeTitle: string; day: number; dayTitle: string };
+export const RecordingCtx = createContext<RecordingInfo | null>(null);
+
+async function saveRecording(c: RecordingInfo, fr: string, model: string, blob: Blob) {
+  const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+  const path = `rec/${c.deviceId}/${crypto.randomUUID()}.${ext}`;
+  const up = await supabase.storage.from("recordings").upload(path, blob, { contentType: blob.type });
+  if (up.error) return console.error("recording not saved", up.error);
+  const { error } = await supabase.from("recordings").insert({ student_name: c.studentName.slice(0, 40), device_id: c.deviceId, theme_id: c.themeId, theme_title: c.themeTitle.slice(0, 200), day: c.day, day_title: c.dayTitle, prompt_fr: fr, model, path });
+  if (error) console.error("recording row not saved", error);
+}
 
 function Pic({ c, size }: { c: { en: string; emoji: string }; size: string }) {
   const src = vocabImage(c.en);
@@ -267,7 +286,7 @@ export function ActivityView({ a, onDone }: { a: Activity; onDone: (r?: Score) =
       {a.kind === "listen" && (<><ul className="space-y-2">{a.phrases.map((p) => <PhraseRow key={p.en} p={p} />)}</ul><Next /></>)}
       {a.kind === "choice" && <Choice a={a} onDone={onDone} />}
       {a.kind === "build" && <Build a={a} onDone={onDone} />}
-      {a.kind === "speak" && (<>{a.prompts.map((p) => <Recorder key={p.model} {...p} />)}<p className="text-xs text-muted-foreground">🔒 Tes enregistrements restent sur ton appareil et disparaissent quand tu quittes la page.</p><Next /></>)}
+      {a.kind === "speak" && (<>{a.prompts.map((p) => <Recorder key={p.model} {...p} />)}<p className="text-xs text-muted-foreground">🎙️ Tes enregistrements sont envoyés à ta coach pour qu'elle puisse t'écouter et t'aider.</p><Next /></>)}
     </div>
   );
 }

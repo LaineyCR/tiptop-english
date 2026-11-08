@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Fragment, useState } from "react";
 import { Plus, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BUILTIN } from "@/lib/themes";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/coach")({
 const MOODS = ["😰", "😕", "🙂", "😄"];
 
 function CoachHome() {
-  const [tab, setTab] = useState<"lib" | "suivi">("lib");
+  const [tab, setTab] = useState<"lib" | "suivi" | "oral">("lib");
   return (
     <main className="mx-auto min-h-screen max-w-3xl px-5 pb-16 pt-8">
       <header className="flex items-center justify-between">
@@ -23,12 +23,12 @@ function CoachHome() {
           <button onClick={() => supabase.auth.signOut().then(() => location.assign("/"))} className="flex items-center gap-1 text-sm text-muted-foreground"><LogOut className="size-4" /> Déconnexion</button>
         </div>
       </header>
-      <div className="mt-6 flex gap-2">
-        {([["lib", "Ma bibliothèque"], ["suivi", "Qui a fait quoi"]] as const).map(([k, l]) => (
+      <div className="mt-6 flex flex-wrap gap-2">
+        {([["lib", "Ma bibliothèque"], ["suivi", "Qui a fait quoi"], ["oral", "Exercices oraux"]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={`rounded-full px-4 py-2 font-bold ${tab === k ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{l}</button>
         ))}
       </div>
-      {tab === "lib" ? <Library /> : <Tracking />}
+      {tab === "lib" ? <Library /> : tab === "suivi" ? <Tracking /> : <Oral />}
     </main>
   );
 }
@@ -111,12 +111,24 @@ function Tracking() {
             <thead className="text-left text-muted-foreground"><tr><th>Mission</th><th>Jour</th><th>Score</th><th>Humeur avant → après</th><th>Date</th></tr></thead>
             <tbody>
               {list.map((c) => (
-                <tr key={c.id} className="border-t border-border">
+                <Fragment key={c.id}><tr className="border-t border-border">
                   <td className="py-1">{c.theme_title}</td><td>{c.day}{dayName(c.theme_id, c.day) ? ` · ${dayName(c.theme_id, c.day)}` : ""}</td>
                   <td className="font-bold">{c.score_max ? `${c.score}/${c.score_max}` : "—"}</td>
                   <td>{c.mood_before != null ? MOODS[c.mood_before] : "—"} → {c.mood_after != null ? MOODS[c.mood_after] : "—"}</td>
                   <td>{new Date(c.created_at).toLocaleDateString("fr-FR")}</td>
                 </tr>
+                {Array.isArray(c.mistakes) && c.mistakes.length > 0 && (
+                  <tr><td colSpan={5} className="pb-2">
+                    <details className="rounded-xl bg-muted px-3 py-2">
+                      <summary className="cursor-pointer font-semibold">❌ {c.mistakes.length} erreur{c.mistakes.length > 1 ? "s" : ""} — voir le détail</summary>
+                      <ul className="mt-2 space-y-1">
+                        {(c.mistakes as { q: string; expected: string; given: string }[]).map((m, k) => (
+                          <li key={k}><span className="text-muted-foreground">{m.q}</span><br />Réponse : <s className="text-destructive">{m.given || "—"}</s> → attendu : <b className="text-success">{m.expected}</b></li>
+                        ))}
+                      </ul>
+                    </details>
+                  </td></tr>
+                )}</Fragment>
               ))}
             </tbody>
           </table>
@@ -136,6 +148,63 @@ function MissionTotals({ list }: { list: { theme_title: string; day: number; sco
           <b>{t}</b> · {v.days.size}/5 jours · {v.total ? `⭐ ${v.ok}/${v.total} (${Math.round((100 * v.ok) / v.total)} %)` : "pas encore de score"}
         </span>
       ))}
+    </div>
+  );
+}
+
+function Oral() {
+  const qc = useQueryClient();
+  const { data, isLoading } = useQuery({
+    queryKey: ["recordings"],
+    queryFn: async () => {
+      const rows = (await supabase.from("recordings").select("*").order("created_at", { ascending: false }).limit(300)).data ?? [];
+      const signed = rows.length ? (await supabase.storage.from("recordings").createSignedUrls(rows.map((r) => r.path), 3600)).data ?? [] : [];
+      return rows.map((r, i) => ({ ...r, url: signed[i]?.signedUrl ?? null }));
+    },
+  });
+  if (isLoading) return <p className="mt-6 text-muted-foreground">Chargement…</p>;
+  if (!data?.length) return <p className="mt-6 rounded-2xl bg-muted p-4">Aucun enregistrement pour l'instant.</p>;
+  return (
+    <section className="mt-6 overflow-x-auto">
+      <h2 className="font-display text-2xl">Exercices oraux</h2>
+      <table className="mt-3 w-full min-w-[640px] text-sm">
+        <thead className="text-left text-muted-foreground"><tr><th className="w-1/2 pb-2">Enregistrement</th><th className="pb-2">Commentaire de la coach</th></tr></thead>
+        <tbody>
+          {data.map((r) => (
+            <tr key={r.id} className="border-t border-border align-top">
+              <td className="space-y-1 py-3 pr-3">
+                <p className="font-bold">{r.student_name} <span className="font-normal text-muted-foreground">· {new Date(r.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></p>
+                <p><b>{r.theme_title}</b> · Jour {r.day}{r.day_title ? ` · ${r.day_title}` : ""}</p>
+                <p>🇫🇷 {r.prompt_fr}</p>
+                <p className="text-muted-foreground">Modèle : « {r.model} »</p>
+                {r.url ? <audio controls preload="none" src={r.url} className="w-full" /> : <p className="text-destructive">Fichier introuvable</p>}
+              </td>
+              <td className="py-3"><Comment id={r.id} initial={r.coach_comment ?? ""} onSaved={() => qc.invalidateQueries({ queryKey: ["recordings"] })} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+function Comment({ id, initial, onSaved }: { id: string; initial: string; onSaved: () => void }) {
+  const [text, setText] = useState(initial);
+  const [state, setState] = useState<"" | "saving" | "saved" | "error">("");
+  const save = async (value: string) => {
+    setState("saving");
+    const { error } = await supabase.from("recordings").update({ coach_comment: value.trim() || null }).eq("id", id);
+    setState(error ? "error" : "saved");
+    if (!error) onSaved();
+  };
+  return (
+    <div className="space-y-2">
+      <textarea value={text} onChange={(e) => { setText(e.target.value); setState(""); }} rows={4} placeholder="Ton commentaire (prononciation, progrès, à retravailler…)" className="w-full rounded-xl border-2 border-border bg-card p-2" />
+      <div className="flex items-center gap-2">
+        <button onClick={() => save(text)} disabled={state === "saving"} className="rounded-full bg-primary px-4 py-1.5 font-bold text-primary-foreground">Enregistrer</button>
+        <button onClick={() => { setText(""); void save(""); }} disabled={state === "saving"} className="rounded-full border-2 border-border px-4 py-1.5 font-bold">Effacer</button>
+        <span className="text-xs text-muted-foreground">{state === "saving" ? "…" : state === "saved" ? "✓ Enregistré" : state === "error" ? "Erreur, réessaie" : ""}</span>
+      </div>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import type { Theme } from "@/lib/themes";
 import { recordCompletion, useProgress, useStudent } from "@/lib/progress";
-import { ActivityView } from "@/components/Activities";
+import { ActivityView, RecordingCtx, type Mistake } from "@/components/Activities";
 import type { Day } from "@/lib/mission";
 
 const MOODS = ["😰", "😕", "🙂", "😄"];
@@ -12,6 +12,7 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
   const [step, setStep] = useState(-1);
   const [moodBefore, setMoodBefore] = useState<number | null>(null);
   const [score, setScore] = useState({ ok: 0, total: 0 });
+  const [mistakes, setMistakes] = useState<Mistake[]>([]);
   const [mood, setMood] = useState<number | null>(null);
   const { complete } = useProgress(theme.id);
   const { student } = useStudent();
@@ -21,7 +22,7 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
   const finish = () => {
     if (preview) { setStep(-1); return; }
     complete(day.day, mood ?? 2);
-    if (student) void recordCompletion({ student, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, moodBefore, moodAfter: mood, score: score.total ? score : null });
+    if (student) void recordCompletion({ student, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, moodBefore, moodAfter: mood, score: score.total ? score : null, mistakes });
     nav({ to: "/mission/$id", params: { id: theme.id } });
   };
 
@@ -43,10 +44,10 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
             <p className="text-lg">🎯 {day.goalFr}</p>
             <p className="text-sm text-muted-foreground">Avant de commencer : comment tu te sens pour parler anglais aujourd'hui ?</p>
             <MoodPicker value={moodBefore} onChange={setMoodBefore} />
-            <button onClick={() => { setScore({ ok: 0, total: 0 }); setStep(0); }} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">C'est parti !</button>
+            <button onClick={() => { setScore({ ok: 0, total: 0 }); setMistakes([]); setStep(0); }} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">C'est parti !</button>
           </div>
         )}
-        {step >= 0 && step < total && <ActivityView key={step} a={day.activities[step]!} onDone={(r) => { if (r) setScore((s) => ({ ok: s.ok + r.ok, total: s.total + r.total })); setStep(step + 1); }} />}
+        {step >= 0 && step < total && <RecordingCtx.Provider value={!preview && student ? { studentName: student.name, deviceId: student.deviceId, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, dayTitle: day.titleFr } : null}><ActivityView key={step} a={day.activities[step]!} onDone={(r) => { if (r) { setScore((s) => ({ ok: s.ok + r.ok, total: s.total + r.total })); if (r.mistakes?.length) setMistakes((m) => [...m, ...r.mistakes!]); } setStep(step + 1); }} /></RecordingCtx.Provider>}
         {step === total && (
           <div className="space-y-5 text-center">
             <p className="text-7xl">🎉</p>
