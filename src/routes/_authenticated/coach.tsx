@@ -171,13 +171,23 @@ function Oral() {
       return rows.map((r, i) => ({ ...r, url: signed[i]?.signedUrl ?? null }));
     },
   });
+  const [busy, setBusy] = useState(false);
+  const del = async (r: { id: string; path: string; student_name: string; day: number }) => {
+    if (!confirm(`Supprimer l'enregistrement de ${r.student_name} (jour ${r.day}) ? Cette action est définitive.`)) return;
+    setBusy(true);
+    await supabase.storage.from("recordings").remove([r.path]);
+    const { error } = await supabase.from("recordings").delete().eq("id", r.id);
+    setBusy(false);
+    if (error) alert("La suppression a échoué, réessaie.");
+    void qc.invalidateQueries({ queryKey: ["recordings"] });
+  };
   if (isLoading) return <p className="mt-6 text-muted-foreground">Chargement…</p>;
   if (!data?.length) return <p className="mt-6 rounded-2xl bg-muted p-4">Aucun enregistrement pour l'instant.</p>;
   return (
     <section className="mt-6 overflow-x-auto">
       <h2 className="font-display text-2xl">Exercices oraux</h2>
       <table className="mt-3 w-full min-w-[640px] text-sm">
-        <thead className="text-left text-muted-foreground"><tr><th className="w-1/2 pb-2">Enregistrement</th><th className="pb-2">Commentaire de la coach</th></tr></thead>
+        <thead className="text-left text-muted-foreground"><tr><th className="w-1/2 pb-2">Enregistrement</th><th className="pb-2">Commentaire de la coach</th><th className="pb-2"></th></tr></thead>
         <tbody>
           {data.map((r) => (
             <tr key={r.id} className="border-t border-border align-top">
