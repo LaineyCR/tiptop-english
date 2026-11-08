@@ -43,11 +43,31 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
     nav({ to: "/mission/$id", params: { id: theme.id } });
   };
 
+  // Leaving mid-day: ask first; if she leaves anyway, nothing is kept.
+  const midDay = !preview && step >= 0 && step < total;
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  useEffect(() => {
+    if (!midDay || !saveKey) return;
+    const ask = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    const clear = () => { try { localStorage.removeItem(saveKey); } catch { /* ignore */ } };
+    window.addEventListener("beforeunload", ask);
+    window.addEventListener("pagehide", clear);
+    return () => { window.removeEventListener("beforeunload", ask); window.removeEventListener("pagehide", clear); };
+  }, [midDay, saveKey]);
+  const leave = () => {
+    if (saveKey) localStorage.removeItem(saveKey);
+    nav({ to: "/mission/$id", params: { id: theme.id } });
+  };
+
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 pb-16 pt-6">
       <div className="flex items-center gap-3">
         {preview ? <span className="rounded-full bg-secondary px-2 py-1 text-xs font-bold">Aperçu</span> :
-          <Link to="/mission/$id" params={{ id: theme.id }} aria-label="Retour" className="rounded-full border-2 border-border p-2"><ArrowLeft className="size-4" /></Link>}
+          midDay ? (
+            <button onClick={() => setConfirmLeave(true)} aria-label="Retour" className="rounded-full border-2 border-border p-2"><ArrowLeft className="size-4" /></button>
+          ) : (
+            <Link to="/mission/$id" params={{ id: theme.id }} aria-label="Retour" className="rounded-full border-2 border-border p-2"><ArrowLeft className="size-4" /></Link>
+          )}
         <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
           <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${(Math.max(0, step) / total) * 100}%` }} />
         </div>
@@ -79,6 +99,17 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
           </div>
         )}
       </div>
+      {confirmLeave && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/40 px-6">
+          <div className="w-full max-w-sm space-y-4 rounded-3xl bg-card p-6 text-center shadow-xl">
+            <p className="text-4xl">✋</p>
+            <h2 className="font-display text-2xl">Quitter le jour en cours ?</h2>
+            <p className="text-muted-foreground">Si tu pars maintenant, ta progression de ce jour ne sera pas enregistrée.</p>
+            <button onClick={() => setConfirmLeave(false)} className="w-full rounded-2xl bg-primary py-3 font-bold text-primary-foreground">Rester et continuer</button>
+            <button onClick={leave} className="w-full rounded-2xl border-2 border-border py-3 font-bold">Quitter sans enregistrer</button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
