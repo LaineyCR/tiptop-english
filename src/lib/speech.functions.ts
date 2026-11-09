@@ -9,7 +9,7 @@ export const getSpeech = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("v1|" + data.text));
+    const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("v2|" + data.text));
     const key = [...new Uint8Array(hashBuf)].map((b) => b.toString(16).padStart(2, "0")).join("") + ".wav";
     const bucket = supabaseAdmin.storage.from("tts");
 
@@ -22,7 +22,7 @@ export const getSpeech = createServerFn({ method: "POST" })
     const { generateSpeech } = await import("@lovable.dev/ai-gateway");
     const res = await generateSpeech({
       model: "google/gemini-3.1-flash-tts-preview",
-      contents: [{ role: "user", parts: [{ text: `Read clearly and warmly, like a friendly British English teacher speaking to a 12-year-old, with a short pause between sentences: ${data.text}` }] }],
+      contents: [{ role: "user", parts: [{ text: `Say the following at a natural, brisk everyday conversational speed — the pace of a friendly British English teacher chatting normally with a 12-year-old. Do not slow down, do not stretch or drag the words, do not add long pauses. Keep only the briefest pause between sentences. Say exactly: ${data.text}` }] }],
       generationConfig: {
         responseModalities: ["AUDIO"],
         speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } },
