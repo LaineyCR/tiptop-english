@@ -115,8 +115,9 @@ function Tracking() {
             <span className="text-xs text-muted-foreground">Dernière activité : {new Date(list[0]!.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
           </div>
           <MissionTotals list={list} />
-          <table className="mt-3 w-full text-sm">
-            <thead className="text-left text-muted-foreground"><tr><th>Mission</th><th>Jour</th><th>Score</th><th>Humeur avant → après</th><th>Date</th><th></th></tr></thead>
+          <div className="mt-3 overflow-x-auto">
+          <table className="w-full min-w-[880px] table-fixed text-sm">
+            <thead className="text-left text-muted-foreground"><tr><th className="w-[16%]">Mission</th><th className="w-[23%]">Jour</th><th className="w-[7%]">Score</th><th className="w-[15%]">Humeur avant → après</th><th className="w-[12%]">Date</th><th className="w-[23%]">Retour de l’élève</th><th className="w-[4%]"></th></tr></thead>
             <tbody>
               {list.map((c) => (
                 <Fragment key={c.id}><tr className="border-t border-border">
@@ -124,10 +125,11 @@ function Tracking() {
                   <td className="font-bold">{c.score_max ? `${c.score}/${c.score_max}` : "—"}</td>
                   <td>{c.mood_before != null ? MOODS[c.mood_before] : "—"} → {c.mood_after != null ? MOODS[c.mood_after] : "—"}</td>
                   <td>{new Date(c.created_at).toLocaleDateString("fr-FR")}</td>
+                  <td className="whitespace-pre-wrap break-words px-2 py-2 align-top">{c.feedback?.trim() || <span className="text-muted-foreground">—</span>}</td>
                   <td><button onClick={() => del(`ce résultat (jour ${c.day})`, [c.id])} aria-label="Supprimer ce résultat" className="p-1 text-muted-foreground hover:text-destructive"><Trash2 className="size-4" /></button></td>
                 </tr>
                 {Array.isArray(c.mistakes) && c.mistakes.length > 0 && (
-                  <tr><td colSpan={6} className="pb-2">
+                  <tr><td colSpan={7} className="pb-2">
                     <details className="rounded-xl bg-muted px-3 py-2">
                       <summary className="cursor-pointer font-semibold"><span className="inline-flex items-center gap-1"><Lightbulb className="size-4 text-accent" /> {c.mistakes.length} point{c.mistakes.length > 1 ? "s" : ""} à retravailler — voir le détail</span></summary>
                       <ul className="mt-2 space-y-1">
@@ -138,17 +140,11 @@ function Tracking() {
                     </details>
                   </td></tr>
                 )}
-                {c.feedback && (
-                  <tr><td colSpan={6} className="pb-2">
-                    <div className="rounded-xl bg-muted px-3 py-2">
-                      <span className="font-semibold">💬 Retour de l'élève</span>
-                      <p className="mt-1 whitespace-pre-wrap">{c.feedback}</p>
-                    </div>
-                  </td></tr>
-                )}</Fragment>
+                </Fragment>
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       ))}
     </section>
