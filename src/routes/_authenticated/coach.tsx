@@ -193,7 +193,7 @@ function Oral() {
     <section className="mt-6 space-y-4">
       <h2 className="font-display text-2xl">Exercices oraux</h2>
       {[...byName].map(([name, list]) => (
-        <details key={name} className="rounded-2xl border-2 border-border bg-card p-4">
+        <details key={name} open className="rounded-2xl border-2 border-border bg-card p-4">
           <summary className="cursor-pointer">
             <span className="ml-2 inline-flex max-w-full flex-wrap items-baseline gap-x-4 gap-y-1 align-middle">
               <h3 className="break-words font-display text-2xl">{name}</h3>
@@ -201,14 +201,17 @@ function Oral() {
               <span className="text-xs text-muted-foreground">Dernier enregistrement : {new Date(list[0]?.created_at ?? "").toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
             </span>
           </summary>
+          {[...groupByDate(list)].map(([date, dayList]) => (
+          <div key={date} className="mt-4">
+          <h4 className="rounded-xl bg-secondary px-3 py-1.5 text-sm font-bold text-secondary-foreground">📅 {date} · {dayList.length} enregistrement{dayList.length > 1 ? "s" : ""}</h4>
           <div className="overflow-x-auto">
-          <table className="mt-3 w-full min-w-[640px] text-sm">
+          <table className="mt-2 w-full min-w-[640px] text-sm">
             <thead className="text-left text-muted-foreground"><tr><th className="w-1/2 pb-2">Enregistrement</th><th className="pb-2">Commentaire de la coach</th><th className="pb-2"></th></tr></thead>
             <tbody>
-              {list.map((r) => (
+              {dayList.map((r) => (
                 <tr key={r.id} className="border-t border-border align-top">
                   <td className="space-y-1 py-3 pr-3">
-                    <p className="text-muted-foreground">{new Date(r.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
+                    <p className="text-muted-foreground">{new Date(r.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</p>
                     <p><b>{r.theme_title}</b> · Jour {r.day}{r.day_title ? ` · ${r.day_title}` : ""}</p>
                     <p>🇫🇷 {r.prompt_fr}</p>
                     <p className="text-muted-foreground">Modèle : « {r.model} »</p>
@@ -223,10 +226,21 @@ function Oral() {
             </tbody>
           </table>
           </div>
+          </div>
+          ))}
         </details>
       ))}
     </section>
   );
+}
+
+function groupByDate<T extends { created_at: string }>(list: T[]) {
+  const m = new Map<string, T[]>();
+  list.forEach((r) => {
+    const k = new Date(r.created_at).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    m.set(k, [...(m.get(k) ?? []), r]);
+  });
+  return m;
 }
 
 function Comment({ id, initial, onSaved }: { id: string; initial: string; onSaved: () => void }) {
