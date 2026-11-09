@@ -24,31 +24,23 @@ beforeEach(() => {
 afterEach(() => { stopSpeaking(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("Spoken examples", () => {
-  it("plays every BE sentence separately at normal speed, with a pause before the last sentence", async () => {
+  it("plays the complete BE series as one continuous recording at normal speed", async () => {
     speak("I'm cold · I'm hot · I'm thirsty · I'm 12");
     await vi.advanceTimersByTimeAsync(0);
-    expect(getSpeech.mock.calls.map(([arg]) => arg.data.text)).toEqual(["I'm cold.", "I'm hot.", "I'm thirsty.", "I'm 12."]);
+    expect(getSpeech.mock.calls.map(([arg]) => arg.data.text)).toEqual(["I'm cold. I'm hot. I'm thirsty. I'm 12."]);
     const audio = audios[0];
     if (!audio) throw new Error("No audio created");
-    expect(audio.src).toBe("audio:I'm cold.");
-    for (const sentence of ["I'm hot.", "I'm thirsty.", "I'm 12."]) {
-      audio.onended?.();
-      await vi.advanceTimersByTimeAsync(299);
-      expect(audio.src).not.toBe(`audio:${sentence}`);
-      await vi.advanceTimersByTimeAsync(1);
-      expect(audio.src).toBe(`audio:${sentence}`);
-      expect(audio.playbackRate).toBe(1);
-    }
+    expect(audio.src).toBe("audio:I'm cold. I'm hot. I'm thirsty. I'm 12.");
+    expect(audio.playbackRate).toBe(1);
+    expect(audio.play).toHaveBeenCalledTimes(1);
   });
   it("preserves both complete HAVE sentences and the slower listening option", async () => {
     speak("I have a headache · I have a stomachache", 0.7);
     await vi.advanceTimersByTimeAsync(0);
-    expect(getSpeech.mock.calls.map(([arg]) => arg.data.text)).toEqual(["I have a headache.", "I have a stomachache."]);
+    expect(getSpeech.mock.calls.map(([arg]) => arg.data.text)).toEqual(["I have a headache. I have a stomachache."]);
     const audio = audios[0];
     if (!audio) throw new Error("No audio created");
-    audio.onended?.();
-    await vi.advanceTimersByTimeAsync(300);
-    expect(audio.src).toBe("audio:I have a stomachache.");
+    expect(audio.src).toBe("audio:I have a headache. I have a stomachache.");
     expect(audio.playbackRate).toBe(0.75);
   });
   it("does not continue a list after playback is stopped", async () => {
@@ -60,5 +52,14 @@ describe("Spoken examples", () => {
     stopSpeaking();
     await vi.advanceTimersByTimeAsync(1000);
     expect(audio.play).toHaveBeenCalledTimes(1);
+  });
+  it("never switches to a browser voice when recorded audio fails", async () => {
+    const fallback = vi.fn();
+    vi.stubGlobal("speechSynthesis", { cancel: vi.fn(), speak: fallback, getVoices: () => [], resume: vi.fn() });
+    getSpeech.mockRejectedValueOnce(new Error("Audio unavailable"));
+    speak("A new example.");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(fallback).not.toHaveBeenCalled();
+    expect(audios[0]?.play).not.toHaveBeenCalled();
   });
 });
