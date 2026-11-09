@@ -53,7 +53,36 @@ export async function recordCompletion(c: { student: Student; themeId: string; t
   if (error) console.error("completion not saved", error);
 }
 
+let currentAudio: HTMLAudioElement | null = null;
+const urlCache = new Map<string, Promise<string>>();
+
+export function stopSpeaking() {
+  if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+  if (typeof window !== "undefined") window.speechSynthesis?.cancel();
+}
+
 export function speak(text: string, rate = 0.9) {
+  if (typeof window === "undefined") return;
+  stopSpeaking();
+  const clean = text.replace(/[—·→]/g, ",").replace(/\s+/g, " ").trim();
+  if (!clean) return;
+  let p = urlCache.get(clean);
+  if (!p) {
+    p = import("./speech.functions").then((m) => m.getSpeech({ data: { text: clean } })).then((r) => r.url);
+    urlCache.set(clean, p);
+    p.catch(() => urlCache.delete(clean));
+  }
+  const audio = new Audio();
+  currentAudio = audio;
+  p.then((url) => {
+    if (currentAudio !== audio) return;
+    audio.src = url;
+    audio.playbackRate = rate < 0.85 ? 0.75 : 1;
+    return audio.play();
+  }).catch(() => { if (currentAudio === audio) browserSpeak(text, rate); });
+}
+
+function browserSpeak(text: string, rate = 0.9) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   const synth = window.speechSynthesis;
   const wasBusy = synth.speaking || synth.pending;
