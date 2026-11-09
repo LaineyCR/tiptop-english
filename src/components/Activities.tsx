@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Volume2, Snail, Languages, Mic, Square, Play, Check, X, RotateCcw } from "lucide-react";
 import type { Activity, Phrase } from "@/lib/mission";
-import { speak } from "@/lib/progress";
+import { speak, stopSpeaking } from "@/lib/progress";
 
 function Listen({ text, slow = true }: { text: string; slow?: boolean }) {
   return (
@@ -221,7 +221,7 @@ function Recorder({ fr, model }: { fr: string; model: string }) {
     const a = audioRef.current;
     if (!a || !url) return;
     try {
-      window.speechSynthesis?.cancel();
+      stopSpeaking();
       if (a.src !== url) { a.src = url; a.load(); }
       a.currentTime = 0; a.volume = 1;
       await a.play();
