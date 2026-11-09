@@ -4,7 +4,7 @@ export type Activity =
   | { kind: "bridge"; title: string; fr: string[]; rule?: { label: string; text: string }[] }
   | { kind: "vocab"; title: string; frIntro: string; chunks: { en: string; emoji: string }[] }
   | { kind: "listen"; title: string; frIntro: string; phrases: Phrase[] }
-  | { kind: "choice"; title: string; frIntro: string; questions: { prompt: string; promptFr?: string; options: string[]; answer: number; why: string }[] }
+  | { kind: "choice"; title: string; frIntro: string; instructionEn?: string; questions: { prompt: string; promptFr?: string; options: string[]; answer: number; why: string }[] }
   | { kind: "build"; title: string; frIntro: string; items: { fr: string; words: string[]; answer: string }[] }
   | { kind: "speak"; title: string; frIntro: string; prompts: { fr: string; model: string }[] };
 
@@ -126,7 +126,7 @@ export const DAYS: Day[] = [
         { en: "One teacher is talking.", fr: "Un professeur parle." },
         { en: "There are fourteen pupils. They are listening.", fr: "Il y a quatorze élèves. Ils écoutent." },
       ] },
-      { kind: "choice", title: "There is ou there are ?", frIntro: "Regarde bien : un seul ou plusieurs ?", questions: [
+      { kind: "choice", title: "There is OR there are", frIntro: "Regarde bien : un seul ou plusieurs ? Choisis la bonne réponse.", instructionEn: "Look carefully: one or more? Choose the correct answer.", questions: [
         { prompt: "___ a poster with Big Ben.", options: ["There is", "There are"], answer: 0, why: "Un poster → singulier → there is." },
         { prompt: "___ fourteen pupils.", options: ["There is", "There are"], answer: 1, why: "Quatorze → pluriel → there are." },
         { prompt: "The teacher ___.", options: ["talk", "is talking"], answer: 1, why: "Description d'image → BE + ING." },

@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Volume2, Snail, Languages, Mic, Square, Play, Check, X, RotateCcw } from "lucide-react";
 import type { Activity, Phrase } from "@/lib/mission";
 import { speak, stopSpeaking } from "@/lib/progress";
+import { Button } from "@/components/ui/button";
 
 function Listen({ text, slow = true }: { text: string; slow?: boolean }) {
   return (
@@ -313,6 +314,14 @@ export function ActivityView({ a, onDone }: { a: Activity; onDone: (r?: Score) =
   return (
     <div className="space-y-4">
       <h2 className="font-display text-3xl">{a.title}</h2>
+      {a.kind === "choice" && a.instructionEn && (
+        <div className="flex items-start gap-3">
+          <Button variant="default" size="icon" aria-label="Écouter la consigne complète" title="Écouter la consigne complète" onClick={() => speak(`${a.title}. ${a.instructionEn}`)}>
+            <Volume2 className="size-4" />
+          </Button>
+          <p className="flex-1 font-semibold">{a.instructionEn}</p>
+        </div>
+      )}
       <p className="text-muted-foreground">{a.frIntro}</p>
       {a.kind === "vocab" && <Vocab a={a} onDone={onDone} />}
       {a.kind === "listen" && (<><ul className="space-y-2">{a.phrases.map((p) => <PhraseRow key={p.en} p={p} />)}</ul><Next /></>)}
