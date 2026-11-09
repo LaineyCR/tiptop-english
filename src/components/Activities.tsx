@@ -35,7 +35,13 @@ function PhraseRow({ p }: { p: Phrase }) {
 function Vocab({ a, onDone }: { a: Extract<Activity, { kind: "vocab" }>; onDone: (r?: Score) => void }) {
   const [phase, setPhase] = useState<"discover" | "play">("discover");
   const [round, setRound] = useState(0);
-  const [target, setTarget] = useState(() => Math.floor(Math.random() * a.chunks.length));
+  // Each word is asked at most once per game: draw targets from a shuffled order.
+  const [order] = useState(() => {
+    const idx = a.chunks.map((_, k) => k);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j]!, idx[i]!]; }
+    return idx;
+  });
+  const [target, setTarget] = useState(() => order[0]!);
   const [pick, setPick] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [errs, setErrs] = useState<Mistake[]>([]);
@@ -50,8 +56,7 @@ function Vocab({ a, onDone }: { a: Extract<Activity, { kind: "vocab" }>; onDone:
   };
   const next = () => {
     if (round === rounds - 1) return onDone({ ok: score, total: rounds, mistakes: errs });
-    const rest = a.chunks.map((_, k) => k).filter((k) => k !== target);
-    const nextTarget = rest[Math.floor(Math.random() * rest.length)]!;
+    const nextTarget = order[round + 1]!;
     setTarget(nextTarget);
     setRound(round + 1);
     setPick(null);
