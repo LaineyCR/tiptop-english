@@ -109,22 +109,22 @@ function Tracking() {
     <section className="mt-6 space-y-4">
       {[...byName].map(([name, list]) => (
         <div key={name} className="rounded-2xl border-2 border-border bg-card p-4">
-          <div className="flex items-baseline justify-between">
+          <div className="flex flex-wrap items-baseline gap-2">
             <h3 className="font-display text-2xl">{name}</h3>
             <button onClick={() => del(`tous les résultats de ${name}`, list.map((c) => c.id))} className="ml-auto mr-3 flex items-center gap-1 rounded-full border-2 border-border px-3 py-1 text-xs font-bold text-muted-foreground"><Trash2 className="size-3" />Tout supprimer</button>
             <span className="text-xs text-muted-foreground">Dernière activité : {new Date(list[0]!.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
           </div>
           <MissionTotals list={list} />
           <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[880px] table-fixed text-sm">
-            <thead className="text-left text-muted-foreground"><tr><th className="w-[16%]">Mission</th><th className="w-[23%]">Jour</th><th className="w-[7%]">Score</th><th className="w-[15%]">Humeur avant → après</th><th className="w-[12%]">Date</th><th className="w-[23%]">Retour de l’élève</th><th className="w-[4%]"></th></tr></thead>
+          <table className="w-full table-fixed text-xs sm:text-sm">
+            <thead className="text-left text-muted-foreground"><tr><th className="hidden w-[14%] lg:table-cell">Mission</th><th className="w-[30%] lg:w-[22%]">Jour</th><th className="w-[12%] lg:w-[8%]">Score</th><th className="hidden w-[12%] lg:table-cell">Humeur avant → après</th><th className="w-[18%] lg:w-[14%]">Date</th><th className="w-[34%] px-2 lg:w-[24%]">Retour de l’élève</th><th className="w-[6%]"></th></tr></thead>
             <tbody>
               {list.map((c) => (
                 <Fragment key={c.id}><tr className="border-t border-border">
-                  <td className="py-1">{c.theme_title}</td><td>{c.day}{dayName(c.theme_id, c.day) ? ` · ${dayName(c.theme_id, c.day)}` : ""}</td>
-                  <td className="font-bold">{c.score_max ? `${c.score}/${c.score_max}` : "—"}</td>
-                  <td>{c.mood_before != null ? MOODS[c.mood_before] : "—"} → {c.mood_after != null ? MOODS[c.mood_after] : "—"}</td>
-                  <td>{new Date(c.created_at).toLocaleDateString("fr-FR")}</td>
+                  <td className="hidden break-words py-2 pr-2 align-top lg:table-cell">{c.theme_title}</td><td className="break-words py-2 pr-2 align-top"><span className="mb-1 block text-xs text-muted-foreground lg:hidden">{c.theme_title}</span>{c.day}{dayName(c.theme_id, c.day) ? ` · ${dayName(c.theme_id, c.day)}` : ""}</td>
+                  <td className="py-2 align-top"><span className="font-bold">{c.score_max ? `${c.score}/${c.score_max}` : "—"}</span><span className="mt-1 block text-xs lg:hidden">{c.mood_before != null ? MOODS[c.mood_before] : "—"} → {c.mood_after != null ? MOODS[c.mood_after] : "—"}</span></td>
+                  <td className="hidden py-2 align-top lg:table-cell">{c.mood_before != null ? MOODS[c.mood_before] : "—"} → {c.mood_after != null ? MOODS[c.mood_after] : "—"}</td>
+                  <td className="break-words py-2 align-top">{new Date(c.created_at).toLocaleDateString("fr-FR")}</td>
                   <td className="whitespace-pre-wrap break-words px-2 py-2 align-top">{c.feedback?.trim() || <span className="text-muted-foreground">—</span>}</td>
                   <td><button onClick={() => del(`ce résultat (jour ${c.day})`, [c.id])} aria-label="Supprimer ce résultat" className="p-1 text-muted-foreground hover:text-destructive"><Trash2 className="size-4" /></button></td>
                 </tr>
@@ -193,11 +193,15 @@ function Oral() {
     <section className="mt-6 space-y-4">
       <h2 className="font-display text-2xl">Exercices oraux</h2>
       {[...byName].map(([name, list]) => (
-        <div key={name} className="overflow-x-auto rounded-2xl border-2 border-border bg-card p-4">
-          <div className="flex items-baseline justify-between">
-            <h3 className="font-display text-2xl">{name}</h3>
-            <span className="text-xs text-muted-foreground">{list.length} enregistrement{list.length > 1 ? "s" : ""} · dernier : {new Date(list[0]!.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
-          </div>
+        <details key={name} className="rounded-2xl border-2 border-border bg-card p-4">
+          <summary className="cursor-pointer">
+            <span className="ml-2 inline-flex max-w-full flex-wrap items-baseline gap-x-4 gap-y-1 align-middle">
+              <h3 className="break-words font-display text-2xl">{name}</h3>
+              <span className="text-sm font-semibold">{list.length} enregistrement{list.length > 1 ? "s" : ""}</span>
+              <span className="text-xs text-muted-foreground">Dernier enregistrement : {new Date(list[0]?.created_at ?? "").toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+            </span>
+          </summary>
+          <div className="overflow-x-auto">
           <table className="mt-3 w-full min-w-[640px] text-sm">
             <thead className="text-left text-muted-foreground"><tr><th className="w-1/2 pb-2">Enregistrement</th><th className="pb-2">Commentaire de la coach</th><th className="pb-2"></th></tr></thead>
             <tbody>
@@ -218,7 +222,8 @@ function Oral() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </details>
       ))}
     </section>
   );
