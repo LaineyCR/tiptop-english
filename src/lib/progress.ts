@@ -68,7 +68,8 @@ export function speak(text: string, rate = 0.9) {
   stopSpeaking();
   // One continuous recording preserves the voice and avoids output restarting
   // (and clipping its onset) at every sentence boundary.
-  const parts = text.replace(/\s*[—·→]\s*/g, ". ").replace(/\s+/g, " ").trim()
+  const parts = text.replace(/([.!?])\s*[—·→]\s*/g, "$1 ")
+    .replace(/\s*[—·→]\s*/g, ". ").replace(/\s+/g, " ").trim()
     .match(/[^.!?]+[.!?]*/g)?.map((part) => part.trim()).filter(Boolean)
     .map((part) => /[.!?]$/.test(part) ? part : `${part}.`) ?? [];
   if (!parts.length) return;
