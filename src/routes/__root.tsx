@@ -121,6 +121,16 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
+  // "Se souvenir de cet appareil" unchecked: sign out once the browser session ends.
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("tt-coach-no-remember") === "1" && !sessionStorage.getItem("tt-coach-session")) {
+        localStorage.removeItem("tt-coach-no-remember");
+        void import("@/integrations/supabase/client").then(({ supabase }) => supabase.auth.signOut());
+      }
+    } catch { /* storage blocked */ }
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}

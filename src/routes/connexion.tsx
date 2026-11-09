@@ -24,6 +24,7 @@ function Login() {
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [remember, setRemember] = useState(true);
 
   useEffect(() => {
     supabase.rpc("coach_exists").then(({ data }) => setCoachExists(!!data));
@@ -38,7 +39,14 @@ function Login() {
       setMsg("Si un compte existe avec cette adresse, un lien pour choisir un nouveau mot de passe vient d'être envoyé. Il est valable 1 heure.");
     } else if (mode === "in") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setMsg("E-mail ou mot de passe incorrect."); else nav({ to: "/coach" });
+      if (error) setMsg("E-mail ou mot de passe incorrect.");
+      else {
+        try {
+          if (remember) localStorage.removeItem("tt-coach-no-remember");
+          else { localStorage.setItem("tt-coach-no-remember", "1"); sessionStorage.setItem("tt-coach-session", "1"); }
+        } catch { /* storage blocked */ }
+        nav({ to: "/coach" });
+      }
     } else {
       const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/connexion` } });
       if (error) setMsg(error.message);
@@ -54,8 +62,14 @@ function Login() {
       <h1 className="mt-8 font-display text-4xl">Espace coach</h1>
       <p className="mt-2 text-muted-foreground">{mode === "in" ? "Connecte-toi pour gérer tes missions." : mode === "up" ? "Crée ton compte coach (une seule fois)." : "Indique ton e-mail : tu recevras un lien pour choisir un nouveau mot de passe."}</p>
       <form onSubmit={submit} className="mt-6 space-y-4">
-        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-mail" className="w-full rounded-2xl border-2 border-border bg-card px-4 py-3 outline-none focus:border-primary" />
-        {mode !== "forgot" && <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mot de passe (8 caractères min.)" className="w-full rounded-2xl border-2 border-border bg-card px-4 py-3 outline-none focus:border-primary" />}
+        <input type="email" name="email" id="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-mail" className="w-full rounded-2xl border-2 border-border bg-card px-4 py-3 outline-none focus:border-primary" />
+        {mode !== "forgot" && <input type="password" name="password" id="password" autoComplete={mode === "up" ? "new-password" : "current-password"} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mot de passe (8 caractères min.)" className="w-full rounded-2xl border-2 border-border bg-card px-4 py-3 outline-none focus:border-primary" />}
+        {mode === "in" && (
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-primary" />
+            Se souvenir de cet appareil
+          </label>
+        )}
         {msg && <p className="rounded-xl bg-muted p-3 text-sm">{msg}</p>}
         <button disabled={busy} className="w-full rounded-2xl bg-primary py-3 font-bold text-primary-foreground disabled:opacity-50">{mode === "in" ? "Se connecter" : mode === "up" ? "Créer mon compte coach" : "Recevoir le lien"}</button>
       </form>
