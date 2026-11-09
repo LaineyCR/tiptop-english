@@ -137,6 +137,14 @@ function Tracking() {
                       </ul>
                     </details>
                   </td></tr>
+                )}
+                {c.feedback && (
+                  <tr><td colSpan={6} className="pb-2">
+                    <div className="rounded-xl bg-muted px-3 py-2">
+                      <span className="font-semibold">💬 Retour de l'élève</span>
+                      <p className="mt-1 whitespace-pre-wrap">{c.feedback}</p>
+                    </div>
+                  </td></tr>
                 )}</Fragment>
               ))}
             </tbody>

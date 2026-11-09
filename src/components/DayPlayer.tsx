@@ -14,6 +14,7 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
   const [score, setScore] = useState({ ok: 0, total: 0 });
   const [mistakes, setMistakes] = useState<Mistake[]>([]);
   const [mood, setMood] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState("");
   const { complete } = useProgress(theme.id);
   const { student } = useStudent();
   const nav = useNavigate();
@@ -25,21 +26,21 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
     if (preview || !saveKey) return;
     try {
       const v = JSON.parse(localStorage.getItem(saveKey) || "null");
-      if (v) { setStep(v.step); setMoodBefore(v.moodBefore); setScore(v.score); setMistakes(v.mistakes ?? []); setMood(v.mood ?? null); }
+      if (v) { setStep(v.step); setMoodBefore(v.moodBefore); setScore(v.score); setMistakes(v.mistakes ?? []); setMood(v.mood ?? null); setFeedback(v.feedback ?? ""); }
     } catch { /* ignore */ }
     setLoaded(true);
   }, [saveKey, preview]);
   useEffect(() => {
     if (preview || !saveKey || !loaded) return;
     if (step === -1) localStorage.removeItem(saveKey);
-    else localStorage.setItem(saveKey, JSON.stringify({ step, moodBefore, score, mistakes, mood }));
-  }, [saveKey, preview, loaded, step, moodBefore, score, mistakes, mood]);
+    else localStorage.setItem(saveKey, JSON.stringify({ step, moodBefore, score, mistakes, mood, feedback }));
+  }, [saveKey, preview, loaded, step, moodBefore, score, mistakes, mood, feedback]);
 
   const finish = () => {
     if (preview) { setStep(-1); return; }
     if (saveKey) localStorage.removeItem(saveKey);
     complete(day.day, mood ?? 2);
-    if (student) void recordCompletion({ student, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, moodBefore, moodAfter: mood, score: score.total ? score : null, mistakes });
+    if (student) void recordCompletion({ student, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, moodBefore, moodAfter: mood, score: score.total ? score : null, mistakes, feedback: feedback.trim() || null });
     nav({ to: "/mission/$id", params: { id: theme.id } });
   };
 
@@ -95,6 +96,17 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
             {score.total > 0 && <p className="font-display text-3xl">⭐ {score.ok} / {score.total}</p>}
             <p className="text-lg">Tu as terminé le jour {day.day}. Et maintenant, tu te sens comment pour parler ?</p>
             <MoodPicker value={mood} onChange={setMood} />
+            <div className="space-y-3 rounded-3xl border-2 border-border bg-card p-4 text-left">
+              <div className="text-center">
+                <h2 className="font-display text-2xl">À toi de faire un retour</h2>
+                <p className="mt-1 text-sm text-muted-foreground">Ton feedback améliore le processus, c'est dans les deux sens !</p>
+              </div>
+              <label htmlFor="day-feedback" className="block text-sm font-semibold">
+                How did you feel the mission go? Easy, Medium or a bit hard? If not, do you want to say something to the coach next time, any suggestions?
+              </label>
+              <textarea id="day-feedback" value={feedback} onChange={(e) => setFeedback(e.target.value.slice(0, 500))} rows={4} placeholder="Écris ici si tu veux… (facultatif)" className="w-full rounded-xl border-2 border-border bg-background p-3" />
+              <p className="text-xs text-muted-foreground">Facultatif — tu peux valider ta journée sans rien écrire.</p>
+            </div>
             <button onClick={finish} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">{preview ? "Revoir l'aperçu" : "Valider ma journée"}</button>
           </div>
         )}

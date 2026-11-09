@@ -1,0 +1,1 @@
+ALTER TABLE public.completions ADD COLUMN IF NOT EXISTS feedback text CHECK (feedback IS NULL OR char_length(feedback) <= 500);
