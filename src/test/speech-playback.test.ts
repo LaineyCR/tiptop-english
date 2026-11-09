@@ -29,6 +29,7 @@ describe("Spoken examples", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(getSpeech.mock.calls.map(([arg]) => arg.data.text)).toEqual(["I'm cold.", "I'm hot.", "I'm thirsty.", "I'm 12."]);
     const audio = audios[0];
+    if (!audio) throw new Error("No audio created");
     expect(audio.src).toBe("audio:I'm cold.");
     for (const sentence of ["I'm hot.", "I'm thirsty.", "I'm 12."]) {
       audio.onended?.();
@@ -44,6 +45,7 @@ describe("Spoken examples", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(getSpeech.mock.calls.map(([arg]) => arg.data.text)).toEqual(["I have a headache.", "I have a stomachache."]);
     const audio = audios[0];
+    if (!audio) throw new Error("No audio created");
     audio.onended?.();
     await vi.advanceTimersByTimeAsync(300);
     expect(audio.src).toBe("audio:I have a stomachache.");
@@ -53,6 +55,7 @@ describe("Spoken examples", () => {
     speak("First example · Last example");
     await vi.advanceTimersByTimeAsync(0);
     const audio = audios[0];
+    if (!audio) throw new Error("No audio created");
     audio.onended?.();
     stopSpeaking();
     await vi.advanceTimersByTimeAsync(1000);

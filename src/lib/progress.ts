@@ -67,7 +67,7 @@ export function speak(text: string, rate = 0.9) {
   stopSpeaking();
   // List markers are sentence boundaries, not commas: a single generated list
   // can accelerate its final item. Reuse standalone clips at the same rate.
-  const parts = text.replace(/[—·→]/g, ". ").replace(/\s+/g, " ").trim()
+  const parts = text.replace(/\s*[—·→]\s*/g, ". ").replace(/\s+/g, " ").trim()
     .match(/[^.!?]+[.!?]*/g)?.map((part) => part.trim()).filter(Boolean)
     .map((part) => /[.!?]$/.test(part) ? part : `${part}.`) ?? [];
   if (!parts.length) return;
