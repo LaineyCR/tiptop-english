@@ -55,7 +55,7 @@ describe("Spoken examples", () => {
   });
   it("never switches to a browser voice when recorded audio fails", async () => {
     const fallback = vi.fn();
-    vi.stubGlobal("speechSynthesis", { cancel: vi.fn(), speak: fallback });
+    vi.stubGlobal("speechSynthesis", { cancel: vi.fn(), speak: fallback, getVoices: () => [], resume: vi.fn() });
     getSpeech.mockRejectedValueOnce(new Error("Audio unavailable"));
     speak("A new example.");
     await vi.advanceTimersByTimeAsync(1000);

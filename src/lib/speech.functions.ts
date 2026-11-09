@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { padWavStart } from "./audio-padding";
 
 // Public (students have no accounts). Input is capped and audio is cached, so each sentence is generated once.
 export const getSpeech = createServerFn({ method: "POST" })
@@ -9,7 +10,7 @@ export const getSpeech = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("v2|" + data.text));
+    const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("v3-steady-kore-padded|" + data.text));
     const key = [...new Uint8Array(hashBuf)].map((b) => b.toString(16).padStart(2, "0")).join("") + ".wav";
     const bucket = supabaseAdmin.storage.from("tts");
 
@@ -22,13 +23,15 @@ export const getSpeech = createServerFn({ method: "POST" })
     const { generateSpeech } = await import("@lovable.dev/ai-gateway");
     const res = await generateSpeech({
       model: "google/gemini-3.1-flash-tts-preview",
-      contents: [{ role: "user", parts: [{ text: `Say the following at a natural, brisk everyday conversational speed — the pace of a friendly British English teacher chatting normally with a 12-year-old. Do not slow down, do not stretch or drag the words, do not add long pauses. Keep only the briefest pause between sentences. Say exactly: ${data.text}` }] }],
+      contents: [{ role: "user", parts: [{ text: `Use one consistent female British English voice throughout. Read at a normal conversational pace with steady articulation. Keep exactly the same speaking pace for every sentence, including the final sentence: do not speed up, rush the ending, or shorten words. Pronounce every word fully, including each initial "I'm" and "I have". Leave a short clear pause between sentences. Do not read as a rushed list. Read only this text: ${data.text}` }] }],
       generationConfig: {
         responseModalities: ["AUDIO"],
         speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } },
       },
     } as Parameters<typeof generateSpeech>[0]);
-    const blob = await res.blob();
+    const generated = await res.blob();
+    const padded = padWavStart(await generated.arrayBuffer());
+    const blob = new Blob([padded.buffer as ArrayBuffer], { type: "audio/wav" });
     const up = await bucket.upload(key, blob, { contentType: "audio/wav", upsert: true });
     if (up.error) console.error("tts upload", up.error.message);
     const signed = await bucket.createSignedUrl(key, 60 * 60 * 24);

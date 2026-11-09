@@ -1,6 +1,7 @@
 import { getSpeech } from "./speech.functions";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export type Progress = { done: number[]; confidence: Record<number, number> };
 const empty: Progress = { done: [], confidence: {} };
@@ -65,72 +66,30 @@ export function stopSpeaking() {
 export function speak(text: string, rate = 0.9) {
   if (typeof window === "undefined") return;
   stopSpeaking();
-  // List markers are sentence boundaries, not commas: a single generated list
-  // can accelerate its final item. Reuse standalone clips at the same rate.
+  // One continuous recording preserves the voice and avoids output restarting
+  // (and clipping its onset) at every sentence boundary.
   const parts = text.replace(/\s*[—·→]\s*/g, ". ").replace(/\s+/g, " ").trim()
     .match(/[^.!?]+[.!?]*/g)?.map((part) => part.trim()).filter(Boolean)
     .map((part) => /[.!?]$/.test(part) ? part : `${part}.`) ?? [];
   if (!parts.length) return;
-  const clips = parts.map((part) => {
-    let p = urlCache.get(part);
-    if (!p) {
-      p = getSpeech({ data: { text: part } }).then((r) => r.url);
-      urlCache.set(part, p);
-      p.catch(() => urlCache.delete(part));
-    }
-    return p;
-  });
+  const clean = parts.join(" ");
+  let p = urlCache.get(clean);
+  if (!p) {
+    p = getSpeech({ data: { text: clean } }).then((r) => r.url);
+    urlCache.set(clean, p);
+    p.catch(() => urlCache.delete(clean));
+  }
   const audio = new Audio();
   currentAudio = audio;
-  Promise.all(clips).then((urls) => {
-    let index = 0;
-    const playNext = () => {
-      if (currentAudio !== audio) return;
-      const url = urls[index];
-      if (!url) { currentAudio = null; return; }
-      audio.src = url;
-      audio.playbackRate = rate < 0.85 ? 0.75 : 1;
-      audio.play().catch(() => {
-        if (currentAudio === audio) browserSpeak(parts.slice(index).join(" "), rate);
-      });
-    };
-    audio.onended = () => { index += 1; setTimeout(playNext, 300); };
-    playNext();
-  }).catch(() => { if (currentAudio === audio) browserSpeak(parts.join(" "), rate); });
-}
-
-function browserSpeak(text: string, rate = 0.9) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  const synth = window.speechSynthesis;
-  const wasBusy = synth.speaking || synth.pending;
-  synth.cancel();
-  // Leading pause so engines don't clip the first word; "·" / "→" become natural pauses.
-  const clean = text.replace(/[—·→]/g, ",").replace(/\s+/g, " ").trim();
-  const voices = synth.getVoices();
-  // Prefer a woman's voice (names used by Chrome, iOS/macOS, Android, Windows).
-  const female = /female|woman|serena|kate|stephanie|martha|fiona|moira|tessa|karen|samantha|victoria|susan|hazel|libby|sonia|mia|amy|emma|google uk english female|en-gb-x-gba|en-gb-x-gbc|en-gb-x-gbg/i;
-  const v = voices.find((x) => x.lang.startsWith("en-GB") && female.test(x.name))
-    ?? voices.find((x) => x.lang.startsWith("en") && female.test(x.name))
-    ?? voices.find((x) => x.lang.startsWith("en-GB") && /google|natural|premium|enhanced/i.test(x.name))
-    ?? voices.find((x) => x.lang.startsWith("en-GB"))
-    ?? voices.find((x) => x.lang.startsWith("en"));
-  const make = (t: string, vol = 1) => {
-    const u = new SpeechSynthesisUtterance(t);
-    u.lang = "en-GB"; u.rate = rate; u.pitch = 1; u.volume = vol;
-    if (v) u.voice = v;
-    return u;
-  };
-  // Split into sentences so each one is read in full, with a natural pause between.
-  const parts = clean.match(/[^.!?]+[.!?]*/g)?.map((x) => x.trim()).filter(Boolean) ?? [clean];
-  synth.resume();
-  // Silent warm-up utterance: engines clip the first word of the first real utterance.
-  setTimeout(() => {
-    synth.speak(make("a", 0));
-    parts.forEach((t) => synth.speak(make(t)));
-  }, wasBusy ? 300 : 150);
-}
-
-if (typeof window !== "undefined" && "speechSynthesis" in window) {
-  window.speechSynthesis.getVoices();
-  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+  p.then((url) => {
+    if (currentAudio !== audio) return;
+    audio.src = url;
+    audio.playbackRate = rate < 0.85 ? 0.75 : 1;
+    audio.onended = () => { if (currentAudio === audio) currentAudio = null; };
+    return audio.play();
+  }).catch(() => {
+    if (currentAudio !== audio) return;
+    currentAudio = null;
+    toast.error("L’audio n’a pas pu être lu. Réessaie avec le bouton écouter.");
+  });
 }

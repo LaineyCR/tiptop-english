@@ -36,4 +36,4 @@ use the editor.
 - Coach access = `coach` row in user_roles (first account auto-assigned by trigger); coach pages live under src/routes/_authenticated/.
 - The product/learning specification lives in SPEC.md at the project root; update it in the same change as any learning-model or content-structure change.
 - Every day follows the 3-step spiral (bridge in French → vocab chunks audio+emoji → practice/mission in English); new days must include a `vocab` activity.
-- Spoken example lists use separate cached sentence clips at a shared playback rate with a short gap, so a generated list cannot rush its last item.
+- Spoken examples use one continuous Kore recording per text with sentence punctuation, steady-pace instructions, and leading PCM silence; never fall back to browser speech, which changes voice and can clip beginnings.
