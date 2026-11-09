@@ -96,6 +96,17 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
             {score.total > 0 && <p className="font-display text-3xl">⭐ {score.ok} / {score.total}</p>}
             <p className="text-lg">Tu as terminé le jour {day.day}. Et maintenant, tu te sens comment pour parler ?</p>
             <MoodPicker value={mood} onChange={setMood} />
+            <div className="space-y-3 rounded-3xl border-2 border-border bg-card p-4 text-left">
+              <div className="text-center">
+                <h2 className="font-display text-2xl">À toi de faire un retour</h2>
+                <p className="mt-1 text-sm text-muted-foreground">Ton feedback améliore le processus, c'est dans les deux sens !</p>
+              </div>
+              <label htmlFor="day-feedback" className="block text-sm font-semibold">
+                How did you feel the mission go? Easy, Medium or a bit hard? If not, do you want to say something to the coach next time, any suggestions?
+              </label>
+              <textarea id="day-feedback" value={feedback} onChange={(e) => setFeedback(e.target.value.slice(0, 500))} rows={4} placeholder="Écris ici si tu veux… (facultatif)" className="w-full rounded-xl border-2 border-border bg-background p-3" />
+              <p className="text-xs text-muted-foreground">Facultatif — tu peux valider ta journée sans rien écrire.</p>
+            </div>
             <button onClick={finish} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">{preview ? "Revoir l'aperçu" : "Valider ma journée"}</button>
           </div>
         )}
