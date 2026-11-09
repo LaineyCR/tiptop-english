@@ -14,6 +14,7 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
   const [score, setScore] = useState({ ok: 0, total: 0 });
   const [mistakes, setMistakes] = useState<Mistake[]>([]);
   const [mood, setMood] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState("");
   const { complete } = useProgress(theme.id);
   const { student } = useStudent();
   const nav = useNavigate();
@@ -25,21 +26,21 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
     if (preview || !saveKey) return;
     try {
       const v = JSON.parse(localStorage.getItem(saveKey) || "null");
-      if (v) { setStep(v.step); setMoodBefore(v.moodBefore); setScore(v.score); setMistakes(v.mistakes ?? []); setMood(v.mood ?? null); }
+      if (v) { setStep(v.step); setMoodBefore(v.moodBefore); setScore(v.score); setMistakes(v.mistakes ?? []); setMood(v.mood ?? null); setFeedback(v.feedback ?? ""); }
     } catch { /* ignore */ }
     setLoaded(true);
   }, [saveKey, preview]);
   useEffect(() => {
     if (preview || !saveKey || !loaded) return;
     if (step === -1) localStorage.removeItem(saveKey);
-    else localStorage.setItem(saveKey, JSON.stringify({ step, moodBefore, score, mistakes, mood }));
-  }, [saveKey, preview, loaded, step, moodBefore, score, mistakes, mood]);
+    else localStorage.setItem(saveKey, JSON.stringify({ step, moodBefore, score, mistakes, mood, feedback }));
+  }, [saveKey, preview, loaded, step, moodBefore, score, mistakes, mood, feedback]);
 
   const finish = () => {
     if (preview) { setStep(-1); return; }
     if (saveKey) localStorage.removeItem(saveKey);
     complete(day.day, mood ?? 2);
-    if (student) void recordCompletion({ student, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, moodBefore, moodAfter: mood, score: score.total ? score : null, mistakes });
+    if (student) void recordCompletion({ student, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, moodBefore, moodAfter: mood, score: score.total ? score : null, mistakes, feedback: feedback.trim() || null });
     nav({ to: "/mission/$id", params: { id: theme.id } });
   };
 
