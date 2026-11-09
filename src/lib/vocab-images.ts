@@ -24,12 +24,12 @@ import live from "@/assets/vocab/live.jpg";
 import birthday from "@/assets/vocab/birthday.jpg";
 
 const IMAGES: Record<string, string> = {
-  "i'm cold": cold, "i'm hot": hot, "i'm thirsty": thirsty, "a headache": headache, "a stomachache": stomachache,
-  "can i…?": canI, "could you…?": couldYou, "open the window": windowImg, "repeat, please": repeat, "a tissue": tissue,
-  "i can see": see, "there is": thereIs, "there are": thereAre, "a poster": poster, "is talking": talking, "are listening": listening,
-  "the twenty-first": twentyFirst, "of august": august, "of march": march, "i was born on": born,
+  "i'm cold.": cold, "i'm hot.": hot, "i'm thirsty.": thirsty, "i have a headache.": headache, "i have a stomachache.": stomachache,
+  "can i go to the toilet?": canI, "could you help me, please?": couldYou, "can i open the window?": windowImg, "could you repeat, please?": repeat, "can i have a tissue?": tissue,
+  "i can see a classroom.": see, "there is a teacher.": thereIs, "there are five pupils.": thereAre, "there is a poster.": poster, "the teacher is talking.": talking, "the pupils are listening.": listening,
+  "it's the twenty-first.": twentyFirst, "my birthday is in august.": august, "my birthday is in march.": march, "i was born on the 5th of may.": born,
   "what's your name?": name, "how old are you?": age, "where do you live?": live, "when is your birthday?": birthday,
 };
 
 /** Illustration for a vocab chunk (matched on its English text); undefined → fall back to the emoji. */
-export const vocabImage = (en: string) => IMAGES[en.trim().toLowerCase().replace(/’/g, "'")];
+export const vocabImage = (en: string) => IMAGES[en.trim().toLowerCase().replace(/’/g, "'")] ?? IMAGES[en.trim().toLowerCase().replace(/’/g, "'").replace(/[.!]$/, "")];
