@@ -1,17 +1,18 @@
-# Coach tracking: average time + common mistakes
+# Show students who started a day without finishing it
 
-Students keep signing in with their first name only (no accounts).
+## What happened tonight
+- The published app had 9 visits today. Only one visit opened a mission day (Day 1 of « Mission survie »).
+- Nothing was saved after 11:18 this morning: no finished day and no recording.
+- Today the coach space only shows a day once the student taps « Valider ma journée ». She most likely opened Day 1 and left before the end. Nothing points to a bug.
 
-## What you will get
-At the top of each student's card in « Qui a fait quoi », one short line:
-- **Temps moyen par jour** (for example « ⏱️ 6 min en moyenne »)
-- **Erreurs les plus fréquentes**: the 3 questions she gets wrong most often
-
-Only the time the page is actually open and visible counts. Days finished before this change don't count towards the average. Nothing else in the coach space changes (no new column).
+## What will change
+- When a student taps « C'est parti ! », the app saves « commencé » with her first name, the mission, the day and the time.
+- In « Qui a fait quoi », that day appears in her card as a row marked « ⏳ Commencé, pas terminé ». When she finishes the day, the row becomes a normal result.
+- These rows can be deleted with the same bin button as other results.
 
 ## Technical details
-- Migration: add `duration_seconds integer` (nullable) to `completions`; extend the anon INSERT policy check with `duration_seconds IS NULL OR duration_seconds BETWEEN 0 AND 7200`.
-- DayPlayer: accumulate seconds while `document.visibilityState === "visible"`, keep them in the saved in-progress state, reset them when the student leaves without saving, and send them with the completion.
-- coach.tsx: per-student summary line computed from the rows already loaded (mistakes grouped by question).
-- Test: average time and top-3 mistakes calculation.
-- SPEC.md: note it.
+- Migration: add `status text not null default 'done'` (values `started` or `done`) to `completions`. Extend the anon INSERT check to allow both values. Add an anon UPDATE policy that only allows turning a row from `started` to `done` on the same device_id, theme and day. If that policy is too loose, finishing the day inserts a `done` row instead and the coach view hides the matching `started` row.
+- DayPlayer: insert the `started` row on « C'est parti ! » (not in preview). `finish` keeps recording the `done` row.
+- coach.tsx: show `started` rows with the badge; leave scores and averages out of them.
+- Test: the coach view merges a started row with the done row for the same student, day and device.
+- SPEC.md: document it.
