@@ -1,6 +1,6 @@
 # TipTop Go — Product & Learning Specification
 
-Living document. Updated as the prototype evolves. Last update: 2026-11-05.
+Living document. Updated as the prototype evolves. Last update: 2026-11-09.
 
 ## 1. Vision
 
@@ -50,6 +50,22 @@ exercise itself.
 4. French translation remains available one tap away everywhere else
    (the 🇫🇷 help button on phrases).
 
+### Listening and spoken-example standards
+
+Clear oral comprehension and spoken practice are core priorities for French
+students. These standards apply to all existing missions and all future
+imported, edited, or newly created content:
+
+- One consistent British English voice for all model audio; never silently
+  switch to a different device voice when playback fails.
+- Read every word of the displayed example, including the beginning of each
+  sentence. Play a sentence series as one continuous recording.
+- Maintain a natural, steady pace throughout, without rushing the last sentence;
+  keep short, clear pauses between sentences.
+- Avoid a noticeable opening pause; retain only a tiny protective audio buffer.
+- Slow listening uses the same recording at a slower playback speed, not a
+  different voice. Clear, intelligible input takes priority over speed.
+
 ## 3. Current content — Week 1 "Mission survie au collège"
 
 Built from the 5ème Term 1 class documents.
@@ -78,8 +94,11 @@ Built from the 5ème Term 1 class documents.
   name (theme, day, mood before/after, date) to the coach's "Qui a fait quoi"
   view. Same first name = add an initial.
 - Activity kinds: `bridge`, `vocab`, `listen`, `choice`, `build`, `speak`.
-- Text-to-speech: device speechSynthesis, en-GB, female voice preferred,
-  rate 0.9 (slow mode 0.7). Voice quality depends on the device.
+- All model audio, regardless of mission source, uses the shared `speak()` →
+  `getSpeech()` path: cached Kore recordings with steady-pace instructions,
+  continuous playback, and a 60 ms opening buffer. Normal playback is 1×;
+  slow playback is 0.75×. Old cached examples are updated on their next listen.
+  Playback failures offer a retry rather than switching to device speech.
 - Progress per mission lives in localStorage; completed days are also
   recorded (first name only) for the coach.
 - Voice recordings never leave the device and are discarded on page exit.
