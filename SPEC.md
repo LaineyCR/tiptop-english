@@ -65,6 +65,8 @@ imported, edited, or newly created content:
 - Avoid a noticeable opening pause; retain only a tiny protective audio buffer.
 - Slow listening uses the same recording at a slower playback speed, not a
   different voice. Clear, intelligible input takes priority over speed.
+- Day 3’s quiz is titled “There is OR there are”; its listening control reads
+  the title and the entire English instruction together, with French help retained.
 
 ## 3. Current content — Week 1 "Mission survie au collège"
 
@@ -94,6 +96,8 @@ Built from the 5ème Term 1 class documents.
   name (theme, day, mood before/after, date) to the coach's "Qui a fait quoi"
   view. Same first name = add an initial.
 - Activity kinds: `bridge`, `vocab`, `listen`, `choice`, `build`, `speak`.
+- Choice activities may include `instructionEn`; their full title and English
+  instruction use the shared model-audio playback, including imported content.
 - All model audio, regardless of mission source, uses the shared `speak()` →
   `getSpeech()` path: cached Kore recordings with steady-pace instructions,
   continuous playback, and a 60 ms opening buffer. Normal playback is 1×;
