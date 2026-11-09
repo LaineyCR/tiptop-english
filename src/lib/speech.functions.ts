@@ -9,7 +9,7 @@ export const getSpeech = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("v1|" + data.text));
+    const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("v2|" + data.text));
     const key = [...new Uint8Array(hashBuf)].map((b) => b.toString(16).padStart(2, "0")).join("") + ".wav";
     const bucket = supabaseAdmin.storage.from("tts");
 
