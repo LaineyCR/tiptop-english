@@ -203,7 +203,7 @@ function Oral() {
           </summary>
           {[...groupByDate(list)].map(([date, dayList]) => (
           <div key={date} className="mt-4">
-          <h4 className="rounded-xl bg-secondary px-3 py-1.5 text-sm font-bold capitalize text-secondary-foreground">📅 {date} · {dayList.length} enregistrement{dayList.length > 1 ? "s" : ""}</h4>
+          <h4 className="rounded-xl bg-secondary px-3 py-1.5 text-sm font-bold text-secondary-foreground">📅 {date} · {dayList.length} enregistrement{dayList.length > 1 ? "s" : ""}</h4>
           <div className="overflow-x-auto">
           <table className="mt-2 w-full min-w-[640px] text-sm">
             <thead className="text-left text-muted-foreground"><tr><th className="w-1/2 pb-2">Enregistrement</th><th className="pb-2">Commentaire de la coach</th><th className="pb-2"></th></tr></thead>
