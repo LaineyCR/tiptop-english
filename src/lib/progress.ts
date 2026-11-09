@@ -1,3 +1,4 @@
+import { getSpeech } from "./speech.functions";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -68,7 +69,7 @@ export function speak(text: string, rate = 0.9) {
   if (!clean) return;
   let p = urlCache.get(clean);
   if (!p) {
-    p = import("./speech.functions").then((m) => m.getSpeech({ data: { text: clean } })).then((r) => r.url);
+    p = getSpeech({ data: { text: clean } }).then((r) => r.url);
     urlCache.set(clean, p);
     p.catch(() => urlCache.delete(clean));
   }
