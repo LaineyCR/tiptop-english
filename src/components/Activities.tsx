@@ -302,7 +302,7 @@ export function ActivityView({ a, onDone }: { a: Activity; onDone: (r?: Score) =
               <div key={r.label} className="flex items-center gap-3">
                 <span className="rounded-lg bg-primary px-2 py-1 text-sm font-bold text-primary-foreground">{r.label}</span>
                 <span className="flex-1 font-semibold">{r.text}</span>
-                <Listen text={r.text.split("→").pop()!.replace(/·/g, ",")} slow={false} />
+                <Listen text={r.text.split("→").pop() ?? r.text} slow={false} />
               </div>
             ))}
           </div>
