@@ -36,6 +36,13 @@
       "when": 1794167756892,
       "tag": "0004_tighten_anon_insert_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794218222348,
+      "tag": "0005_completion_feedback",
+      "breakpoints": true
     }
   ]
 }

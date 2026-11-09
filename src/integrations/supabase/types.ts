@@ -19,6 +19,7 @@ export type Database = {
           created_at: string
           day: number
           device_id: string
+          feedback: string | null
           id: string
           mistakes: Json
           mood_after: number | null
@@ -33,6 +34,7 @@ export type Database = {
           created_at?: string
           day: number
           device_id: string
+          feedback?: string | null
           id?: string
           mistakes?: Json
           mood_after?: number | null
@@ -47,6 +49,7 @@ export type Database = {
           created_at?: string
           day?: number
           device_id?: string
+          feedback?: string | null
           id?: string
           mistakes?: Json
           mood_after?: number | null
