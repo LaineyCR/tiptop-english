@@ -183,29 +183,39 @@ function Oral() {
   };
   if (isLoading) return <p className="mt-6 text-muted-foreground">Chargement…</p>;
   if (!data?.length) return <p className="mt-6 rounded-2xl bg-muted p-4">Aucun enregistrement pour l'instant.</p>;
+  const byName = new Map<string, NonNullable<typeof data>>();
+  data.forEach((r) => byName.set(r.student_name, [...(byName.get(r.student_name) ?? []), r]));
   return (
-    <section className="mt-6 overflow-x-auto">
+    <section className="mt-6 space-y-4">
       <h2 className="font-display text-2xl">Exercices oraux</h2>
-      <table className="mt-3 w-full min-w-[640px] text-sm">
-        <thead className="text-left text-muted-foreground"><tr><th className="w-1/2 pb-2">Enregistrement</th><th className="pb-2">Commentaire de la coach</th><th className="pb-2"></th></tr></thead>
-        <tbody>
-          {data.map((r) => (
-            <tr key={r.id} className="border-t border-border align-top">
-              <td className="space-y-1 py-3 pr-3">
-                <p className="font-bold">{r.student_name} <span className="font-normal text-muted-foreground">· {new Date(r.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></p>
-                <p><b>{r.theme_title}</b> · Jour {r.day}{r.day_title ? ` · ${r.day_title}` : ""}</p>
-                <p>🇫🇷 {r.prompt_fr}</p>
-                <p className="text-muted-foreground">Modèle : « {r.model} »</p>
-                {r.url ? <audio controls preload="none" src={r.url} className="w-full" /> : <p className="text-destructive">Fichier introuvable</p>}
-              </td>
-              <td className="py-3"><Comment id={r.id} initial={r.coach_comment ?? ""} onSaved={() => qc.invalidateQueries({ queryKey: ["recordings"] })} /></td>
-              <td className="py-3 text-right">
-                <button onClick={() => del(r)} disabled={busy} aria-label="Supprimer cet enregistrement" title="Supprimer cet enregistrement" className="p-1 text-muted-foreground hover:text-destructive disabled:opacity-40"><Trash2 className="size-4" /></button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {[...byName].map(([name, list]) => (
+        <div key={name} className="overflow-x-auto rounded-2xl border-2 border-border bg-card p-4">
+          <div className="flex items-baseline justify-between">
+            <h3 className="font-display text-2xl">{name}</h3>
+            <span className="text-xs text-muted-foreground">{list.length} enregistrement{list.length > 1 ? "s" : ""} · dernier : {new Date(list[0]!.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+          </div>
+          <table className="mt-3 w-full min-w-[640px] text-sm">
+            <thead className="text-left text-muted-foreground"><tr><th className="w-1/2 pb-2">Enregistrement</th><th className="pb-2">Commentaire de la coach</th><th className="pb-2"></th></tr></thead>
+            <tbody>
+              {list.map((r) => (
+                <tr key={r.id} className="border-t border-border align-top">
+                  <td className="space-y-1 py-3 pr-3">
+                    <p className="text-muted-foreground">{new Date(r.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
+                    <p><b>{r.theme_title}</b> · Jour {r.day}{r.day_title ? ` · ${r.day_title}` : ""}</p>
+                    <p>🇫🇷 {r.prompt_fr}</p>
+                    <p className="text-muted-foreground">Modèle : « {r.model} »</p>
+                    {r.url ? <audio controls preload="none" src={r.url} className="w-full" /> : <p className="text-destructive">Fichier introuvable</p>}
+                  </td>
+                  <td className="py-3"><Comment id={r.id} initial={r.coach_comment ?? ""} onSaved={() => qc.invalidateQueries({ queryKey: ["recordings"] })} /></td>
+                  <td className="py-3 text-right">
+                    <button onClick={() => del(r)} disabled={busy} aria-label="Supprimer cet enregistrement" title="Supprimer cet enregistrement" className="p-1 text-muted-foreground hover:text-destructive disabled:opacity-40"><Trash2 className="size-4" /></button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
     </section>
   );
 }
