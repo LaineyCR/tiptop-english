@@ -107,7 +107,10 @@ Built from the 5ème Term 1 class documents.
   recorded (first name only) for the coach.
 - Voice recordings never leave the device and are discarded on page exit.
 - Coach account: the first account created becomes the coach; nobody else
-  gets access.
+  gets access. The sign-in form is password-manager friendly (Edge, Chrome,
+  Safari). « Se souvenir de cet appareil » (on by default); unchecked = signed
+  out when the browser closes. No forced periodic password change (NIST
+  800-63B); leaked-password check is on.
 
 ## 5. Open decisions
 
