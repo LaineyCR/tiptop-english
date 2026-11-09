@@ -65,22 +65,38 @@ export function stopSpeaking() {
 export function speak(text: string, rate = 0.9) {
   if (typeof window === "undefined") return;
   stopSpeaking();
-  const clean = text.replace(/[—·→]/g, ",").replace(/\s+/g, " ").trim();
-  if (!clean) return;
-  let p = urlCache.get(clean);
-  if (!p) {
-    p = getSpeech({ data: { text: clean } }).then((r) => r.url);
-    urlCache.set(clean, p);
-    p.catch(() => urlCache.delete(clean));
-  }
+  // List markers are sentence boundaries, not commas: a single generated list
+  // can accelerate its final item. Reuse standalone clips at the same rate.
+  const parts = text.replace(/[—·→]/g, ". ").replace(/\s+/g, " ").trim()
+    .match(/[^.!?]+[.!?]*/g)?.map((part) => part.trim()).filter(Boolean)
+    .map((part) => /[.!?]$/.test(part) ? part : `${part}.`) ?? [];
+  if (!parts.length) return;
+  const clips = parts.map((part) => {
+    let p = urlCache.get(part);
+    if (!p) {
+      p = getSpeech({ data: { text: part } }).then((r) => r.url);
+      urlCache.set(part, p);
+      p.catch(() => urlCache.delete(part));
+    }
+    return p;
+  });
   const audio = new Audio();
   currentAudio = audio;
-  p.then((url) => {
-    if (currentAudio !== audio) return;
-    audio.src = url;
-    audio.playbackRate = rate < 0.85 ? 0.75 : 1;
-    return audio.play();
-  }).catch(() => { if (currentAudio === audio) browserSpeak(text, rate); });
+  Promise.all(clips).then((urls) => {
+    let index = 0;
+    const playNext = () => {
+      if (currentAudio !== audio) return;
+      const url = urls[index];
+      if (!url) { currentAudio = null; return; }
+      audio.src = url;
+      audio.playbackRate = rate < 0.85 ? 0.75 : 1;
+      audio.play().catch(() => {
+        if (currentAudio === audio) browserSpeak(parts.slice(index).join(" "), rate);
+      });
+    };
+    audio.onended = () => { index += 1; setTimeout(playNext, 300); };
+    playNext();
+  }).catch(() => { if (currentAudio === audio) browserSpeak(parts.join(" "), rate); });
 }
 
 function browserSpeak(text: string, rate = 0.9) {
