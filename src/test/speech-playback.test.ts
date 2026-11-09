@@ -7,6 +7,8 @@ const { getSpeech, audios } = vi.hoisted(() => ({
 vi.mock("@/lib/speech.functions", () => ({ getSpeech }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 import { speak, stopSpeaking } from "@/lib/progress";
+import { DAYS } from "@/lib/mission";
+import { parseDays } from "@/lib/mission-schema";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -24,6 +26,19 @@ beforeEach(() => {
 afterEach(() => { stopSpeaking(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("Spoken examples", () => {
+  it("plays the entire Day 3 quiz instruction in one recording at normal speed", async () => {
+    const day = parseDays(DAYS).find((d) => d.day === 3);
+    const quiz = day?.activities.find((a) => a.kind === "choice");
+    if (!quiz || quiz.kind !== "choice" || !quiz.instructionEn) throw new Error("Missing quiz instruction audio");
+    speak(`${quiz.title}. ${quiz.instructionEn}`);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(getSpeech.mock.calls.map(([arg]) => arg.data.text)).toEqual([
+      "There is OR there are. Look carefully: one or more? Choose the correct answer.",
+    ]);
+    expect(audios).toHaveLength(1);
+    expect(audios[0]?.playbackRate).toBe(1);
+    expect(audios[0]?.play).toHaveBeenCalledTimes(1);
+  });
   it("applies continuous normal playback to any future imported example, not only starter sentences", async () => {
     speak("Could you explain the homework, please? · Can I borrow a ruler?");
     await vi.advanceTimersByTimeAsync(0);
