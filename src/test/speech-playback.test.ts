@@ -24,6 +24,18 @@ beforeEach(() => {
 afterEach(() => { stopSpeaking(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("Spoken examples", () => {
+  it("applies continuous normal playback to any future imported example, not only starter sentences", async () => {
+    speak("Could you explain the homework, please? · Can I borrow a ruler?");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(getSpeech.mock.calls.map(([arg]) => arg.data.text)).toEqual([
+      "Could you explain the homework, please? Can I borrow a ruler?",
+    ]);
+    const audio = audios[0];
+    if (!audio) throw new Error("No audio created");
+    expect(audio.src).toBe("audio:Could you explain the homework, please? Can I borrow a ruler?");
+    expect(audio.playbackRate).toBe(1);
+    expect(audio.play).toHaveBeenCalledTimes(1);
+  });
   it("plays the complete BE series as one continuous recording at normal speed", async () => {
     speak("I'm cold · I'm hot · I'm thirsty · I'm 12");
     await vi.advanceTimersByTimeAsync(0);
