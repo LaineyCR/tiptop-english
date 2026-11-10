@@ -23,7 +23,7 @@ Week 1 already covers BE/HAVE, introducing myself and BE + ING in pictures, so t
 |---|---|---|---|---|---|
 | 1 | Ce que j'aime : I love / I hate + -ING | after these verbs, "doing", not "do" | I'm crazy about…, I don't mind…, I can't stand…, I fancy going… | quiz on the likes scale; build "I hate doing the washing up" | say 3 things you like or hate |
 | 2 | Combien de fois ? always … never | the adverb goes BEFORE the verb, but AFTER BE | always, usually, often, sometimes, rarely, never, once a week, twice a week | quiz on placement ("I often swim" / "She is always happy") | "How often do you…?" + your answer |
-| 3 | Mes corvées à la maison | chores + opinion | set the table, do the washing up, make my bed, tidy my room, feed the pets, wash the car | build "I sometimes do the shopping" | talk about your chores with First / Then / Finally |
+| 3 | Mes corvées à la maison | chores + opinion | set the table, do the washing up, make my bed, tidy my room, feed the pets, wash the car | build "I sometimes tidy my room" | talk about your chores with First / Then / Finally |
 | 4 | Il / elle : le -s qui change tout | he/she/it, the trap "She don't" | She lives, he goes, she carries, he has, she doesn't, Does she…? | quiz on -s / -es / -ies; report a friend's habit ("S/he sometimes washes the car") | describe a friend's routine |
 | 5 | Boss : Does she… ? Yes, she does! | DO for actions, BE for states | Yes, I do / No, she doesn't / Yes, I am / No, I haven't | boss quiz drawn from the class mistakes (see below) | Boudica "is still alive": 3 present-simple sentences |
 
@@ -34,7 +34,6 @@ The present continuous (Seq. 3) waits for the next mission, since the class has 
 ## How it will be made
 - I'll create the mission in your library as a **draft** (5ème · T1 · "My habits"), following the usual 3-step pattern each day, using the class's own sentences and the standard audio rules.
 - You review it in the editor, then publish when ready.
-- Optional: a "Notebook" step listing the 12 photos as the mission's sources.
 
 ## Technical details
 - Insert one `themes` row (status `draft`, grade 5ème, term 1) with `days` JSON validated by `daysSchema`; every day includes a `vocab` activity, and choice items carry `instructionEn` where useful.
