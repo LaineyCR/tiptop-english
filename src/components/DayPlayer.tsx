@@ -55,7 +55,7 @@ export function DayPlayer({ theme, day, preview, onExit }: { theme: Theme; day: 
   const finish = () => {
     if (preview) { if (onExit) onExit(); else setStep(-1); return; }
     if (saveKey) localStorage.removeItem(saveKey);
-    complete(day.day, mood ?? 2);
+    complete(day.day, mood!);
     if (student) void recordCompletion({ student, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, moodBefore, moodAfter: mood, score: score.total ? score : null, mistakes, feedback: feedback.trim() || null });
     nav({ to: "/mission/$id", params: { id: theme.id } });
   };
@@ -98,7 +98,8 @@ export function DayPlayer({ theme, day, preview, onExit }: { theme: Theme; day: 
             <p className="text-lg">🎯 {day.goalFr}</p>
             <p className="text-sm text-muted-foreground">Avant de commencer : comment tu te sens pour parler anglais aujourd'hui ?</p>
             <MoodPicker value={moodBefore} onChange={setMoodBefore} />
-            <button onClick={() => { setScore({ ok: 0, total: 0 }); setMistakes([]); setStep(0); }} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">C'est parti !</button>
+            {moodBefore == null && <p className="text-sm font-semibold text-primary">Choisis ton humeur pour commencer 👆</p>}
+            <button disabled={moodBefore == null} onClick={() => { setScore({ ok: 0, total: 0 }); setMistakes([]); setStep(0); }} className="w-full disabled:opacity-40 rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">C'est parti !</button>
           </div>
         )}
         {step >= 0 && (
@@ -123,7 +124,8 @@ export function DayPlayer({ theme, day, preview, onExit }: { theme: Theme; day: 
               <textarea id="day-feedback" value={feedback} onChange={(e) => setFeedback(e.target.value.slice(0, 500))} rows={4} placeholder="Écris ici si tu veux… (facultatif)" className="w-full rounded-xl border-2 border-border bg-background p-3" />
               <p className="text-xs text-muted-foreground">Facultatif — tu peux valider ta journée sans rien écrire.</p>
             </div>
-            <button onClick={finish} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">{preview ? "Terminer l'aperçu" : "Valider ma journée"}</button>
+            {mood == null && <p className="text-sm font-semibold text-primary">Choisis ton humeur pour valider 👆</p>}
+            <button disabled={mood == null} onClick={finish} className="w-full disabled:opacity-40 rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">{preview ? "Terminer l'aperçu" : "Valider ma journée"}</button>
           </div>
         )}
       </div>
