@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ChevronLeft } from "lucide-react";
 import type { Theme } from "@/lib/themes";
-import { recordCompletion, useProgress, useStudent } from "@/lib/progress";
+import { prefetchSpeech, recordCompletion, stopSpeaking, useProgress, useStudent } from "@/lib/progress";
 import { ActivityView, RecordingCtx, type Mistake } from "@/components/Activities";
 import type { Day } from "@/lib/mission";
 
@@ -35,6 +35,22 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
     if (step === -1) localStorage.removeItem(saveKey);
     else localStorage.setItem(saveKey, JSON.stringify({ step, moodBefore, score, mistakes, mood, feedback }));
   }, [saveKey, preview, loaded, step, moodBefore, score, mistakes, mood, feedback]);
+
+  // Never let a sentence from a previous step play (or finish) on the next one.
+  useEffect(() => { stopSpeaking(); }, [step]);
+  useEffect(() => () => stopSpeaking(), []);
+  useEffect(() => {
+    const t: string[] = [];
+    for (const a of day.activities) {
+      if (a.kind === "vocab") a.chunks.forEach((c) => t.push(c.en));
+      if (a.kind === "listen") a.phrases.forEach((p) => t.push(p.en));
+      if (a.kind === "bridge") a.rule?.forEach((r) => t.push(r.text.split("→").pop() ?? r.text));
+      if (a.kind === "choice") { if (a.instructionEn) t.push(`${a.title}. ${a.instructionEn}`); a.questions.forEach((q) => t.push(q.options[q.answer] ?? "")); }
+      if (a.kind === "build") a.items.forEach((it) => t.push(it.answer));
+      if (a.kind === "speak") a.prompts.forEach((p) => t.push(p.model));
+    }
+    prefetchSpeech(t);
+  }, [day]);
 
   const finish = () => {
     if (preview) { setStep(-1); return; }

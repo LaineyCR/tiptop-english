@@ -15,10 +15,8 @@ export const getSpeech = createServerFn({ method: "POST" })
     const bucket = supabaseAdmin.storage.from("tts");
 
     const existing = await bucket.createSignedUrl(key, 60 * 60 * 24);
-    if (existing.data?.signedUrl) {
-      const head = await fetch(existing.data.signedUrl, { method: "HEAD" });
-      if (head.ok) return { url: existing.data.signedUrl };
-    }
+    // Signing fails when the file is missing, so no extra round-trip is needed.
+    if (existing.data?.signedUrl) return { url: existing.data.signedUrl };
 
     // Reuse the same voice recording, shortening its silence without regenerating.
     const oldHash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("v3-steady-kore-padded|" + data.text));

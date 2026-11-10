@@ -49,7 +49,10 @@ function Vocab({ a, onDone }: { a: Extract<Activity, { kind: "vocab" }>; onDone:
   const rounds = Math.min(4, a.chunks.length);
 
   const hear = (k: number) => speak(a.chunks[k]!.en);
-  const startPlay = () => { setPhase("play"); setTimeout(() => hear(target), 400); };
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const later = (k: number) => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => hear(k), 400); };
+  const startPlay = () => { setPhase("play"); later(target); };
   const choose = (k: number) => {
     if (pick !== null) return;
     setPick(k);
@@ -61,7 +64,7 @@ function Vocab({ a, onDone }: { a: Extract<Activity, { kind: "vocab" }>; onDone:
     setTarget(nextTarget);
     setRound(round + 1);
     setPick(null);
-    setTimeout(() => hear(nextTarget), 400);
+    later(nextTarget);
   };
 
   if (phase === "discover")

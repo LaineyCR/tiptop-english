@@ -63,23 +63,40 @@ export function stopSpeaking() {
   if (typeof window !== "undefined") window.speechSynthesis?.cancel();
 }
 
-export function speak(text: string, rate = 0.9) {
-  if (typeof window === "undefined") return;
-  stopSpeaking();
-  // One continuous recording preserves the voice and avoids output restarting
-  // (and clipping its onset) at every sentence boundary.
-  const parts = text.replace(/([.!?])\s*[—·→]\s*/g, "$1 ")
-    .replace(/\s*[—·→]\s*/g, ". ").replace(/\s+/g, " ").trim()
-    .match(/[^.!?]+[.!?]*/g)?.map((part) => part.trim()).filter(Boolean)
-    .map((part) => /[.!?]$/.test(part) ? part : `${part}.`) ?? [];
-  if (!parts.length) return;
-  const clean = parts.join(" ");
+function speechUrl(clean: string) {
   let p = urlCache.get(clean);
   if (!p) {
     p = getSpeech({ data: { text: clean } }).then((r) => r.url);
     urlCache.set(clean, p);
     p.catch(() => urlCache.delete(clean));
   }
+  return p;
+}
+
+function normalize(text: string) {
+  return text.replace(/([.!?])\s*[—·→]\s*/g, "$1 ")
+    .replace(/\s*[—·→]\s*/g, ". ").replace(/\s+/g, " ").trim()
+    .match(/[^.!?]+[.!?]*/g)?.map((part) => part.trim()).filter(Boolean)
+    .map((part) => /[.!?]$/.test(part) ? part : `${part}.`) ?? [];
+}
+
+// Get recordings ready in the background so taps play almost instantly.
+export function prefetchSpeech(texts: string[]) {
+  if (typeof window === "undefined") return;
+  const uniq = [...new Set(texts.map((t) => normalize(t).join(" ")).filter((t) => t && t.length <= 300))];
+  let i = 0;
+  const worker = async () => { while (i < uniq.length) { const t = uniq[i++]!; await speechUrl(t).catch(() => {}); } };
+  void Promise.all([worker(), worker(), worker()]);
+}
+
+export function speak(text: string, rate = 0.9) {
+  if (typeof window === "undefined") return;
+  stopSpeaking();
+  // One continuous recording preserves the voice and avoids output restarting
+  // (and clipping its onset) at every sentence boundary.
+  const parts = normalize(text);
+  if (!parts.length) return;
+  const p = speechUrl(parts.join(" "));
   const audio = new Audio();
   currentAudio = audio;
   p.then((url) => {
