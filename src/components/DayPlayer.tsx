@@ -8,7 +8,7 @@ import type { Day } from "@/lib/mission";
 
 const MOODS = ["😰", "😕", "🙂", "😄"];
 
-export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; preview?: boolean }) {
+export function DayPlayer({ theme, day, preview, onExit }: { theme: Theme; day: Day; preview?: boolean; onExit?: () => void }) {
   const [step, setStep] = useState(-1);
   const [moodBefore, setMoodBefore] = useState<number | null>(null);
   const [score, setScore] = useState({ ok: 0, total: 0 });
@@ -53,7 +53,7 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
   }, [day]);
 
   const finish = () => {
-    if (preview) { setStep(-1); return; }
+    if (preview) { if (onExit) onExit(); else setStep(-1); return; }
     if (saveKey) localStorage.removeItem(saveKey);
     complete(day.day, mood ?? 2);
     if (student) void recordCompletion({ student, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, moodBefore, moodAfter: mood, score: score.total ? score : null, mistakes, feedback: feedback.trim() || null });
@@ -123,7 +123,7 @@ export function DayPlayer({ theme, day, preview }: { theme: Theme; day: Day; pre
               <textarea id="day-feedback" value={feedback} onChange={(e) => setFeedback(e.target.value.slice(0, 500))} rows={4} placeholder="Écris ici si tu veux… (facultatif)" className="w-full rounded-xl border-2 border-border bg-background p-3" />
               <p className="text-xs text-muted-foreground">Facultatif — tu peux valider ta journée sans rien écrire.</p>
             </div>
-            <button onClick={finish} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">{preview ? "Revoir l'aperçu" : "Valider ma journée"}</button>
+            <button onClick={finish} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">{preview ? "Terminer l'aperçu" : "Valider ma journée"}</button>
           </div>
         )}
       </div>
