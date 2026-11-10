@@ -22,13 +22,14 @@ import name from "@/assets/vocab/name.jpg";
 import age from "@/assets/vocab/age.jpg";
 import live from "@/assets/vocab/live.jpg";
 import birthday from "@/assets/vocab/birthday.jpg";
+import tidyRoom from "@/assets/vocab/tidy-room.jpg";
 
 const IMAGES: Record<string, string> = {
   "i'm cold.": cold, "i'm hot.": hot, "i'm thirsty.": thirsty, "i have a headache.": headache, "i have a stomachache.": stomachache,
   "can i go to the toilet?": canI, "could you help me, please?": couldYou, "can i open the window?": windowImg, "could you repeat, please?": repeat, "can i have a tissue?": tissue,
   "i can see a classroom.": see, "there is a teacher.": thereIs, "there are five pupils.": thereAre, "there is a poster.": poster, "the teacher is talking.": talking, "the pupils are listening.": listening,
   "it's the twenty-first.": twentyFirst, "my birthday is in august.": august, "my birthday is in march.": march, "i was born on the 5th of may.": born,
-  "what's your name?": name, "how old are you?": age, "where do you live?": live, "when is your birthday?": birthday,
+  "what's your name?": name, "how old are you?": age, "where do you live?": live, "when is your birthday?": birthday, "i tidy my room.": tidyRoom,
 };
 
 /** Illustration for a vocab chunk (matched on its English text); undefined → fall back to the emoji. */
