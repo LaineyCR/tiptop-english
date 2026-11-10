@@ -87,7 +87,14 @@ function ThemeList({ name, grade, term, onEdit }: { name: string; grade: string;
           </li>
         ))}
       </ol>
-      {!isLoading && themes.length === 0 && <p className="mt-6 rounded-2xl bg-muted p-4 text-center">Pas encore de mission pour ce trimestre. Ta coach en prépare une ! ✨</p>}
+      {!isLoading && themes.length === 0 && (
+        <div className="mt-6 rounded-3xl border-2 border-dashed border-border bg-muted p-6 text-center">
+          <p className="text-5xl">🚧</p>
+          <p className="mt-3 font-display text-2xl">Work in progress</p>
+          <p className="mt-2">Les missions de la {grade} · Trimestre {term} arrivent bientôt. Ta coach les prépare ! ✨</p>
+          <button onClick={onEdit} className="mt-5 w-full rounded-2xl bg-primary py-3 font-bold text-primary-foreground">Changer de classe ou de trimestre</button>
+        </div>
+      )}
       <button onClick={onEdit} className="mt-10 w-full text-sm text-muted-foreground underline">Ce n'est pas moi / changer de classe</button>
     </main>
   );
