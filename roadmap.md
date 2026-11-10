@@ -5,5 +5,5 @@
 
 - [x] Delete button for each recording in « Exercices oraux » (coach space) — code done, not yet tried on screen (needs coach sign-in approval)
 - [x] Confirm before leaving a day mid-way; abandoning saves nothing — verified on screen
-- [ ] Library: Publier/Retirer buttons + Brouillons/Publiées filter
-- [ ] Create "My habits" draft mission (5ème T1)
+- [x] Library: Publier/Retirer buttons + Brouillons/Publiées filter
+- [x] Create "My habits" draft mission (5ème T1)
