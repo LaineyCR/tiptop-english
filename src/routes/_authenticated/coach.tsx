@@ -46,7 +46,7 @@ function Library() {
     if (error) alert("Impossible de changer le statut."); else qc.invalidateQueries({ queryKey: ["coach-themes"] });
   };
   const all = [{ id: BUILTIN.id, grade: BUILTIN.grade, term: BUILTIN.term, title: BUILTIN.titleFr, status: "intégrée", days: BUILTIN.days as unknown }, ...(data ?? [])];
-  const rows = all.filter((r) => filter === "all" || r.id === BUILTIN.id ? filter !== "draft" || r.id !== BUILTIN.id : r.status === filter);
+  const rows = all.filter((r) => filter === "all" || (r.id === BUILTIN.id ? filter === "published" : r.status === filter));
   const groups = new Map<string, typeof rows>();
   rows.forEach((r) => { const k = `${r.grade} · Trimestre ${r.term}`; groups.set(k, [...(groups.get(k) ?? []), r]); });
   return (
