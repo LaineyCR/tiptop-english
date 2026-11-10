@@ -38,12 +38,25 @@ function Library() {
     queryKey: ["coach-themes"],
     queryFn: async () => (await supabase.from("themes").select("id, grade, term, title, status, created_at, days").order("grade").order("term").order("created_at")).data ?? [],
   });
-  const rows = [{ id: BUILTIN.id, grade: BUILTIN.grade, term: BUILTIN.term, title: BUILTIN.titleFr, status: "intégrée", days: BUILTIN.days as unknown }, ...(data ?? [])];
+  const qc = useQueryClient();
+  const [filter, setFilter] = useState<"all" | "draft" | "published">("all");
+  const setStatus = async (id: string, status: "draft" | "published") => {
+    if (!confirm(status === "published" ? "Publier ? Les élèves verront cette mission tout de suite." : "Retirer ? Les élèves ne la verront plus.")) return;
+    const { error } = await supabase.from("themes").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+    if (error) alert("Impossible de changer le statut."); else qc.invalidateQueries({ queryKey: ["coach-themes"] });
+  };
+  const all = [{ id: BUILTIN.id, grade: BUILTIN.grade, term: BUILTIN.term, title: BUILTIN.titleFr, status: "intégrée", days: BUILTIN.days as unknown }, ...(data ?? [])];
+  const rows = all.filter((r) => filter === "all" || r.id === BUILTIN.id ? filter !== "draft" || r.id !== BUILTIN.id : r.status === filter);
   const groups = new Map<string, typeof rows>();
   rows.forEach((r) => { const k = `${r.grade} · Trimestre ${r.term}`; groups.set(k, [...(groups.get(k) ?? []), r]); });
   return (
     <section className="mt-6">
       <Link to="/coach-import" className="flex items-center justify-center gap-2 rounded-2xl bg-accent py-4 font-bold text-accent-foreground"><Plus /> Importer des fiches de cours</Link>
+      <div className="mt-4 flex gap-2" role="group" aria-label="Filtrer par statut">
+        {([["all", "Tous"], ["draft", "Brouillons"], ["published", "Publiées"]] as const).map(([k, l]) => (
+          <button key={k} onClick={() => setFilter(k)} aria-pressed={filter === k} className={`rounded-full px-4 py-2 text-sm font-bold ${filter === k ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{l}</button>
+        ))}
+      </div>
       {isLoading && <p className="mt-6 text-muted-foreground">Chargement…</p>}
       {[...groups].map(([g, list]) => (
         <div key={g} className="mt-8">
@@ -58,6 +71,11 @@ function Library() {
                     <span className="font-bold">{t.title}</span>
                     <span className={`rounded-full px-2 py-1 text-xs font-bold ${t.status === "published" ? "bg-success text-primary-foreground" : "bg-muted"}`}>{t.status === "published" ? "Publiée" : "Brouillon"}</span>
                   </Link>
+                )}
+                {t.id !== BUILTIN.id && (
+                  <button onClick={() => setStatus(t.id, t.status === "published" ? "draft" : "published")} className={`mt-2 ml-4 rounded-xl px-3 py-1.5 text-sm font-bold ${t.status === "published" ? "bg-muted" : "bg-primary text-primary-foreground"}`}>
+                    {t.status === "published" ? "Retirer (brouillon)" : "Publier pour les élèves"}
+                  </button>
                 )}
                 <DayGoals days={t.days} />
               </li>
