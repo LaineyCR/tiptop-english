@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
-import { Plus, LogOut, Lightbulb, Trash2 } from "lucide-react";
+import { Plus, LogOut, Lightbulb, Trash2, Eye } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BUILTIN } from "@/lib/themes";
 
@@ -72,6 +72,7 @@ function Library() {
                     <span className={`rounded-full px-2 py-1 text-xs font-bold ${t.status === "published" ? "bg-success text-primary-foreground" : "bg-muted"}`}>{t.status === "published" ? "Publiée" : "Brouillon"}</span>
                   </Link>
                 )}
+                <Link to="/coach-preview/$id" params={{ id: t.id }} className="mt-2 ml-4 inline-flex items-center gap-1 rounded-xl border-2 border-border px-3 py-1 text-sm font-bold"><Eye className="size-4" /> Aperçu élève</Link>
                 {t.id !== BUILTIN.id && (
                   <button onClick={() => setStatus(t.id, t.status === "published" ? "draft" : "published")} className={`mt-2 ml-4 rounded-xl px-3 py-1.5 text-sm font-bold ${t.status === "published" ? "bg-muted" : "bg-primary text-primary-foreground"}`}>
                     {t.status === "published" ? "Retirer (brouillon)" : "Publier pour les élèves"}
