@@ -38,3 +38,10 @@ The present continuous (Seq. 3) waits for the next mission, since the class has 
 ## Technical details
 - Insert one `themes` row (status `draft`, grade 5ème, term 1) with `days` JSON validated by `daysSchema`; every day includes a `vocab` activity, and choice items carry `instructionEn` where useful.
 - No code or schema changes.
+
+## Library: Draft / Published status
+- Today the library already shows a « Brouillon » or « Publiée » badge, but you can only change it inside the editor.
+- Add a **Publier** / **Retirer** button on each mission row in « Ma bibliothèque », plus a filter: Tous · Brouillons · Publiées.
+- Publishing asks for a quick confirmation, since students see it right away.
+- The new "My habits" mission arrives as **Brouillon**.
+- Add this task to the roadmap.
