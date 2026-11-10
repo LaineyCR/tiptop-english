@@ -17,6 +17,7 @@ import { Route as AuthenticatedCoachRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedCoachImportRouteImport } from './routes/_authenticated/coach-import'
 import { Route as DayDayRouteImport } from './routes/day.$day'
 import { Route as MissionIdRouteImport } from './routes/mission.$id'
+import { Route as AuthenticatedCoachPreviewIdRouteImport } from './routes/_authenticated/coach-preview.$id'
 import { Route as AuthenticatedCoachThemeIdRouteImport } from './routes/_authenticated/coach-theme.$id'
 import { Route as PlayIdDayRouteImport } from './routes/play.$id.$day'
 
@@ -60,6 +61,12 @@ const MissionIdRoute = MissionIdRouteImport.update({
   path: '/mission/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCoachPreviewIdRoute =
+  AuthenticatedCoachPreviewIdRouteImport.update({
+    id: '/coach-preview/$id',
+    path: '/coach-preview/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCoachThemeIdRoute =
   AuthenticatedCoachThemeIdRouteImport.update({
     id: '/coach-theme/$id',
@@ -80,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/coach-import': typeof AuthenticatedCoachImportRoute
   '/day/$day': typeof DayDayRoute
   '/mission/$id': typeof MissionIdRoute
+  '/coach-preview/$id': typeof AuthenticatedCoachPreviewIdRoute
   '/coach-theme/$id': typeof AuthenticatedCoachThemeIdRoute
   '/play/$id/$day': typeof PlayIdDayRoute
 }
@@ -91,6 +99,7 @@ export interface FileRoutesByTo {
   '/coach-import': typeof AuthenticatedCoachImportRoute
   '/day/$day': typeof DayDayRoute
   '/mission/$id': typeof MissionIdRoute
+  '/coach-preview/$id': typeof AuthenticatedCoachPreviewIdRoute
   '/coach-theme/$id': typeof AuthenticatedCoachThemeIdRoute
   '/play/$id/$day': typeof PlayIdDayRoute
 }
@@ -104,6 +113,7 @@ export interface FileRoutesById {
   '/_authenticated/coach-import': typeof AuthenticatedCoachImportRoute
   '/day/$day': typeof DayDayRoute
   '/mission/$id': typeof MissionIdRoute
+  '/_authenticated/coach-preview/$id': typeof AuthenticatedCoachPreviewIdRoute
   '/_authenticated/coach-theme/$id': typeof AuthenticatedCoachThemeIdRoute
   '/play/$id/$day': typeof PlayIdDayRoute
 }
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/coach-import'
     | '/day/$day'
     | '/mission/$id'
+    | '/coach-preview/$id'
     | '/coach-theme/$id'
     | '/play/$id/$day'
   fileRoutesByTo: FileRoutesByTo
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/coach-import'
     | '/day/$day'
     | '/mission/$id'
+    | '/coach-preview/$id'
     | '/coach-theme/$id'
     | '/play/$id/$day'
   id:
@@ -140,6 +152,7 @@ export interface FileRouteTypes {
     | '/_authenticated/coach-import'
     | '/day/$day'
     | '/mission/$id'
+    | '/_authenticated/coach-preview/$id'
     | '/_authenticated/coach-theme/$id'
     | '/play/$id/$day'
   fileRoutesById: FileRoutesById
@@ -212,6 +225,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MissionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/coach-preview/$id': {
+      id: '/_authenticated/coach-preview/$id'
+      path: '/coach-preview/$id'
+      fullPath: '/coach-preview/$id'
+      preLoaderRoute: typeof AuthenticatedCoachPreviewIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/coach-theme/$id': {
       id: '/_authenticated/coach-theme/$id'
       path: '/coach-theme/$id'
@@ -232,12 +252,14 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedCoachRoute: typeof AuthenticatedCoachRoute
   AuthenticatedCoachImportRoute: typeof AuthenticatedCoachImportRoute
+  AuthenticatedCoachPreviewIdRoute: typeof AuthenticatedCoachPreviewIdRoute
   AuthenticatedCoachThemeIdRoute: typeof AuthenticatedCoachThemeIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCoachRoute: AuthenticatedCoachRoute,
   AuthenticatedCoachImportRoute: AuthenticatedCoachImportRoute,
+  AuthenticatedCoachPreviewIdRoute: AuthenticatedCoachPreviewIdRoute,
   AuthenticatedCoachThemeIdRoute: AuthenticatedCoachThemeIdRoute,
 }
 
