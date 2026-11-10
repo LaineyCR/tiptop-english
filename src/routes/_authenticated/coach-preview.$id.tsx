@@ -18,7 +18,7 @@ function PreviewPage() {
   if (!theme) return <main className="mx-auto max-w-md p-8 text-center"><p>Mission introuvable.</p><Link to="/coach" className="underline">Retour</Link></main>;
   const d = theme.days.find((x) => x.day === day);
   const banner = <p className="flex items-center gap-2 bg-secondary px-4 py-2 text-sm font-bold text-secondary-foreground"><Eye className="size-4" /> Aperçu coach — rien n'est enregistré, tous les jours sont ouverts.</p>;
-  if (d) return (<div>{banner}<div className="mx-auto max-w-md px-5 pt-4"><button onClick={() => setDay(null)} className="flex items-center gap-1 text-sm font-bold"><ArrowLeft className="size-4" /> Liste des jours</button></div><DayPlayer key={d.day} theme={theme} day={d} preview /></div>);
+  if (d) return (<div>{banner}<div className="mx-auto max-w-md px-5 pt-4"><button onClick={() => setDay(null)} className="flex items-center gap-1 text-sm font-bold"><ArrowLeft className="size-4" /> Liste des jours</button></div><DayPlayer key={d.day} theme={theme} day={d} preview onExit={() => { setDay(null); window.scrollTo(0, 0); }} /></div>);
   return (
     <div>{banner}
     <main className="mx-auto min-h-screen max-w-md px-5 pb-16 pt-6">
