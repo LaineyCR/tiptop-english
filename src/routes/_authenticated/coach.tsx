@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
-import { Plus, LogOut, Lightbulb, Trash2, Eye } from "lucide-react";
+import { Plus, LogOut, Lightbulb, Trash2, Eye, KeyRound } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { resetStudentCode } from "@/lib/student.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { BUILTIN } from "@/lib/themes";
 
@@ -108,6 +110,11 @@ function Tracking() {
     if (error) alert("La suppression a échoué, réessaie.");
     void qc.invalidateQueries({ queryKey: ["completions"] });
   };
+  const resetFn = useServerFn(resetStudentCode);
+  const resetCode = async (name: string) => {
+    if (!confirm(`Réinitialiser le code secret de ${name} ? Ses résultats sont conservés ; elle choisira un nouveau code à sa prochaine visite.`)) return;
+    try { await resetFn({ data: { name } }); alert(`Code de ${name} réinitialisé.`); } catch { alert("La réinitialisation a échoué, réessaie."); }
+  };
   const { data: themes } = useQuery({
     queryKey: ["coach-themes-days"],
     queryFn: async () => (await supabase.from("themes").select("id, days")).data ?? [],
@@ -130,7 +137,8 @@ function Tracking() {
         <div key={name} className="rounded-2xl border-2 border-border bg-card p-4">
           <div className="flex flex-wrap items-baseline gap-2">
             <h3 className="font-display text-2xl">{name}</h3>
-            <button onClick={() => del(`tous les résultats de ${name}`, list.map((c) => c.id))} className="ml-auto mr-3 flex items-center gap-1 rounded-full border-2 border-border px-3 py-1 text-xs font-bold text-muted-foreground"><Trash2 className="size-3" />Tout supprimer</button>
+            <button onClick={() => resetCode(name)} title="L'élève choisira un nouveau code à sa prochaine visite" className="ml-auto flex items-center gap-1 rounded-full border-2 border-border px-3 py-1 text-xs font-bold text-muted-foreground"><KeyRound className="size-3" />Réinitialiser le code</button>
+            <button onClick={() => del(`tous les résultats de ${name}`, list.map((c) => c.id))} className="mr-3 flex items-center gap-1 rounded-full border-2 border-border px-3 py-1 text-xs font-bold text-muted-foreground"><Trash2 className="size-3" />Tout supprimer</button>
             <span className="text-xs text-muted-foreground">Dernière activité : {new Date(list[0]!.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
           </div>
           <MissionTotals list={list} />

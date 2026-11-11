@@ -123,3 +123,9 @@ Built from the 5ème Term 1 class documents.
 - Any vocab chunk or quiz question about a time carries a `time` ("8:45"); it is shown as a drawn clock with numbers 1–12, minute marks and two hands, never a clock emoji.
 - Pictures for objects must be unambiguous at phone size without tapping (one consistent illustration style).
 - « Remets dans l'ordre » words are always shuffled and never shown already in the correct order.
+
+## Student secret code
+- After entering their first name, a student chooses (first time / after a coach reset) or types a 4-digit secret code. Existing students choose one on their next visit; their history is kept.
+- A device where the code was entered stays remembered; a new device or the same name elsewhere needs the code, and then restores that student's history.
+- 5 wrong attempts lock the name for 5 minutes. Another student with the same name adds an initial (Margot D.).
+- The coach can « Réinitialiser le code » per student in « Qui a fait quoi »; results are not deleted.

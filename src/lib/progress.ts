@@ -31,16 +31,17 @@ export function useProgress(themeId: string) {
 
 // ---- Student identity: first name only, kept on this device ----
 const NAME_KEY = "tiptop-go-student";
-export type Student = { name: string; deviceId: string; grade: string; term: number };
+export type Student = { name: string; deviceId: string; grade: string; term: number; verified?: boolean };
 
 export function useStudent() {
   const [s, setS] = useState<Student | null | undefined>(undefined);
   useEffect(() => {
     try { setS(JSON.parse(localStorage.getItem(NAME_KEY) || "null")); } catch { setS(null); }
   }, []);
-  const save = (next: Omit<Student, "deviceId">) => {
+  // deviceId here is the student's history id; after a code check it comes from the server.
+  const save = (next: Omit<Student, "deviceId"> & { deviceId?: string }) => {
     const prev = s ?? null;
-    const full: Student = { ...next, deviceId: prev?.deviceId ?? crypto.randomUUID() };
+    const full: Student = { ...next, deviceId: next.deviceId ?? prev?.deviceId ?? crypto.randomUUID() };
     localStorage.setItem(NAME_KEY, JSON.stringify(full));
     setS(full);
   };

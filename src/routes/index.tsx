@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { GRADES, publishedThemesQuery, BUILTIN } from "@/lib/themes";
 import { useStudent } from "@/lib/progress";
+import { checkStudentName, unlockStudent } from "@/lib/student.functions";
+import { nameKey, PIN_RE } from "@/lib/student-pin";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -22,8 +24,14 @@ export const Route = createFileRoute("/")({
 function Home() {
   const { student, save } = useStudent();
   const [editing, setEditing] = useState(false);
+  const [pending, setPending] = useState<{ name: string; grade: string; term: number } | null>(null);
   if (student === undefined) return <main className="min-h-screen" />;
-  if (!student || editing) return <Welcome initial={student} onSave={(s) => { save(s); setEditing(false); }} />;
+  if (pending) return <CodeStep info={pending} hasDevice={student?.deviceId} onBack={() => setPending(null)} onDone={(deviceId) => { save({ ...pending, deviceId, verified: true }); setPending(null); setEditing(false); }} />;
+  if (!student || editing || !student.verified) return <Welcome initial={student} onSave={(s) => {
+    // Same verified student on this device: no need to type the code again.
+    if (student?.verified && nameKey(student.name) === nameKey(s.name)) { save({ ...s, deviceId: student.deviceId, verified: true }); setEditing(false); }
+    else setPending(s);
+  }} />;
   return <ThemeList name={student.name} grade={student.grade} term={student.term} onEdit={() => setEditing(true)} />;
 }
 
@@ -54,6 +62,47 @@ function Welcome({ initial, onSave }: { initial: { name: string; grade: string; 
         <button disabled={!clean} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground disabled:opacity-40">C'est parti !</button>
       </form>
       <Link to="/connexion" className="mt-12 block text-center text-xs text-muted-foreground underline">Espace coach</Link>
+    </main>
+  );
+}
+
+function CodeStep({ info, hasDevice, onBack, onDone }: { info: { name: string }; hasDevice?: string | undefined; onBack: () => void; onDone: (deviceId: string) => void }) {
+  const [hasCode, setHasCode] = useState<boolean | null>(null);
+  const [pin, setPin] = useState("");
+  const [pin2, setPin2] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { checkStudentName({ data: { name: info.name } }).then((r) => setHasCode(r.hasCode)).catch(() => setError("Connexion impossible, réessaie.")); }, [info.name]);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setError("");
+    if (!PIN_RE.test(pin)) return setError("Ton code doit avoir 4 chiffres.");
+    if (!hasCode && pin !== pin2) return setError("Les deux codes ne sont pas pareils.");
+    setBusy(true);
+    try {
+      const r = await unlockStudent({ data: { name: info.name, pin, deviceId: hasDevice ?? crypto.randomUUID() } });
+      if (r.ok) onDone(r.deviceId); else { setError(r.error); setPin(""); }
+    } catch { setError("Connexion impossible, réessaie."); }
+    setBusy(false);
+  };
+  const box = "mt-1 w-full rounded-2xl border-2 border-border bg-card px-4 py-3 text-center text-3xl tracking-[0.6em] outline-none focus:border-primary";
+  const digits = (v: string) => v.replace(/\D/g, "").slice(0, 4);
+  return (
+    <main className="mx-auto min-h-screen max-w-md px-5 pb-16 pt-10">
+      <p className="font-display text-3xl">TipTop<span className="text-accent">Go!</span></p>
+      {hasCode === null && !error ? <p className="mt-10 text-muted-foreground">Un instant…</p> : (
+        <form onSubmit={submit} className="mt-8 space-y-5">
+          <h1 className="font-display text-4xl leading-tight">{hasCode ? `Re-bonjour ${info.name} ! 👋` : `Bienvenue ${info.name} ! ✨`}</h1>
+          <p className="text-lg">{hasCode ? "Entre ton code secret à 4 chiffres pour retrouver ton parcours." : "Choisis un code secret à 4 chiffres pour protéger tes missions. Garde-le pour toi !"}</p>
+          <label className="block"><span className="text-sm font-bold">{hasCode ? "Ton code secret" : "Ton nouveau code"}</span>
+            <input value={pin} onChange={(e) => setPin(digits(e.target.value))} inputMode="numeric" autoComplete="off" type="password" maxLength={4} autoFocus className={box} /></label>
+          {!hasCode && <label className="block"><span className="text-sm font-bold">Retape ton code</span>
+            <input value={pin2} onChange={(e) => setPin2(digits(e.target.value))} inputMode="numeric" autoComplete="off" type="password" maxLength={4} className={box} /></label>}
+          {error && <p role="alert" className="rounded-2xl bg-muted p-3 text-sm">{error}</p>}
+          <button disabled={busy || pin.length !== 4} className="w-full rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground disabled:opacity-40">{hasCode ? "Entrer" : "Valider mon code"}</button>
+          {hasCode && <p className="text-center text-xs text-muted-foreground">Code oublié ? Demande à ta coach de le réinitialiser.</p>}
+          <button type="button" onClick={onBack} className="w-full text-sm text-muted-foreground underline">Retour</button>
+        </form>
+      )}
     </main>
   );
 }

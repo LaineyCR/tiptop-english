@@ -107,6 +107,39 @@ export type Database = {
         }
         Relationships: []
       }
+      student_codes: {
+        Row: {
+          created_at: string
+          device_id: string
+          display_name: string
+          failed_attempts: number
+          locked_until: string | null
+          name_key: string
+          pin_hash: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          device_id: string
+          display_name: string
+          failed_attempts?: number
+          locked_until?: string | null
+          name_key: string
+          pin_hash?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          display_name?: string
+          failed_attempts?: number
+          locked_until?: string | null
+          name_key?: string
+          pin_hash?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       themes: {
         Row: {
           created_at: string
