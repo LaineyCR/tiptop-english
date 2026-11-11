@@ -56,6 +56,7 @@ export async function recordCompletion(c: { student: Student; themeId: string; t
 }
 
 let currentAudio: HTMLAudioElement | null = null;
+const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 const urlCache = new Map<string, Promise<string>>();
 
 export function stopSpeaking() {
@@ -99,6 +100,10 @@ export function speak(text: string, rate = 0.9) {
   const p = speechUrl(parts.join(" "));
   const audio = new Audio();
   currentAudio = audio;
+  // Start the element inside the tap itself: phones (especially after the
+  // microphone was used) refuse a play() that only happens once the audio URL
+  // has arrived. A silent clip unlocks it, then the real sentence replaces it.
+  try { audio.src = SILENT; void audio.play()?.catch?.(() => {}); } catch { /* ignore */ }
   p.then((url) => {
     if (currentAudio !== audio) return;
     audio.src = url;

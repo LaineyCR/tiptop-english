@@ -5,6 +5,8 @@ import { Volume2, Snail, Languages, Mic, Square, Play, Check, X, RotateCcw } fro
 import type { Activity, Phrase } from "@/lib/mission";
 import { speak, stopSpeaking } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
+import { Clock } from "@/components/Clock";
+import { shuffleNotSorted } from "@/lib/shuffle";
 
 function Listen({ text, slow = true }: { text: string; slow?: boolean }) {
   return (
@@ -124,6 +126,7 @@ function Choice({ a, onDone }: { a: Extract<Activity, { kind: "choice" }>; onDon
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">Question {i + 1} / {a.questions.length}</p>
+      {q.time && <Clock time={q.time} className="mx-auto h-36" />}
       <p className="font-display text-2xl">{q.prompt}</p>
       <div className="grid gap-3">
         {q.options.map((o, k) => {
@@ -157,6 +160,7 @@ function Build({ a, onDone }: { a: Extract<Activity, { kind: "build" }>; onDone:
   const [chosen, setChosen] = useState<number[]>([]);
   const [errs, setErrs] = useState<Mistake[]>([]);
   const it = a.items[i]!;
+  const [orders] = useState(() => a.items.map((x) => shuffleNotSorted(x.words.length)));
   const sentence = chosen.map((k) => it.words[k]).join(" ");
   const full = chosen.length === it.words.length;
   const ok = sentence === it.answer;
@@ -168,10 +172,10 @@ function Build({ a, onDone }: { a: Extract<Activity, { kind: "build" }>; onDone:
       <p className="text-sm text-muted-foreground">🇫🇷 {it.fr}</p>
       <div className="min-h-16 rounded-2xl border-2 border-dashed border-border bg-card p-3 text-lg font-semibold">{sentence || "…"}</div>
       <div className="flex flex-wrap gap-2">
-        {it.words.map((w, k) => (
+        {(orders[i] ?? []).map((k) => { const w = it.words[k]; return (
           <button key={k} disabled={chosen.includes(k)} onClick={() => setChosen([...chosen, k])}
             className="rounded-xl border-2 border-border bg-secondary px-3 py-2 font-semibold text-secondary-foreground disabled:opacity-30">{w}</button>
-        ))}
+        ); })}
       </div>
       {full && (
         <div className="space-y-3">
@@ -285,7 +289,8 @@ async function saveRecording(c: RecordingInfo, fr: string, model: string, blob: 
   if (error) console.error("recording row not saved", error);
 }
 
-function Pic({ c, size }: { c: { en: string; emoji: string }; size: string }) {
+function Pic({ c, size }: { c: { en: string; emoji: string; time?: string }; size: string }) {
+  if (c.time) return <Clock time={c.time} className={size} />;
   const src = vocabImage(c.en);
   return src ? <img src={src} alt="" loading="lazy" width={816} height={816} className={`${size} w-auto rounded-xl object-cover`} /> : <span className="text-5xl">{c.emoji}</span>;
 }
