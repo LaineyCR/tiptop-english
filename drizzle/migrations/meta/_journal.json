@@ -50,6 +50,13 @@
       "when": 1794433490524,
       "tag": "0006_student_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794573811571,
+      "tag": "0007_server_only_recording_uploads",
+      "breakpoints": true
     }
   ]
 }

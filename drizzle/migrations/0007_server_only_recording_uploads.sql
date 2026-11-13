@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Anyone uploads recordings" ON storage.objects;

@@ -1,6 +1,6 @@
 import { vocabImage } from "@/lib/vocab-images";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { uploadRecording } from "@/lib/recording.functions";
 import { Volume2, Snail, Languages, Mic, Square, Play, Check, X, RotateCcw } from "lucide-react";
 import type { Activity, Phrase } from "@/lib/mission";
 import { speak, stopSpeaking } from "@/lib/progress";
@@ -282,11 +282,12 @@ export const RecordingCtx = createContext<RecordingInfo | null>(null);
 
 async function saveRecording(c: RecordingInfo, fr: string, model: string, blob: Blob) {
   const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
-  const path = `rec/${c.deviceId}/${crypto.randomUUID()}.${ext}`;
-  const up = await supabase.storage.from("recordings").upload(path, blob, { contentType: blob.type });
-  if (up.error) return console.error("recording not saved", up.error);
-  const { error } = await supabase.from("recordings").insert({ student_name: c.studentName.slice(0, 40), device_id: c.deviceId, theme_id: c.themeId, theme_title: c.themeTitle.slice(0, 200), day: c.day, day_title: c.dayTitle, prompt_fr: fr, model, path });
-  if (error) console.error("recording row not saved", error);
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+  try {
+    const r = await uploadRecording({ data: { studentName: c.studentName.slice(0, 40), deviceId: c.deviceId, themeId: c.themeId, themeTitle: c.themeTitle.slice(0, 200), day: c.day, dayTitle: c.dayTitle.slice(0, 200), promptFr: fr, model, ext, audio: btoa(bin) } });
+    if (!r.ok) console.error("recording not saved");
+  } catch (e) { console.error("recording not saved", e); }
 }
 
 function Pic({ c, size }: { c: { en: string; emoji: string; time?: string }; size: string }) {
