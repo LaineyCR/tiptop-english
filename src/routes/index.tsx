@@ -23,7 +23,7 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const { student, save } = useStudent();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(true);
   const [pending, setPending] = useState<{ name: string; grade: string; term: number } | null>(null);
   if (student === undefined) return <main className="min-h-screen" />;
   if (pending) return <CodeStep info={pending} hasDevice={student?.deviceId} onBack={() => setPending(null)} onDone={(deviceId) => { save({ ...pending, deviceId, verified: true }); setPending(null); setEditing(false); }} />;
@@ -36,7 +36,7 @@ function Home() {
 }
 
 function Welcome({ initial, onSave }: { initial: { name: string; grade: string; term: number } | null; onSave: (s: { name: string; grade: string; term: number }) => void }) {
-  const [name, setName] = useState(initial?.name ?? "");
+  const [name, setName] = useState("");
   const [grade, setGrade] = useState(initial?.grade ?? "5ème");
   const [term, setTerm] = useState(initial?.term ?? 1);
   const clean = name.trim().slice(0, 40);
@@ -48,7 +48,7 @@ function Welcome({ initial, onSave }: { initial: { name: string; grade: string; 
       <form className="mt-6 space-y-5" onSubmit={(e) => { e.preventDefault(); if (clean) onSave({ name: clean, grade, term }); }}>
         <label className="block">
           <span className="text-sm font-bold">Ton prénom *</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required placeholder="Ex. Margot" className="mt-1 w-full rounded-2xl border-2 border-border bg-card px-4 py-3 text-lg outline-none focus:border-primary" />
+          <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" maxLength={40} required placeholder="Ex. Margot" className="mt-1 w-full rounded-2xl border-2 border-border bg-card px-4 py-3 text-lg outline-none focus:border-primary" />
           <span className="mt-1 block text-xs text-muted-foreground">Si une autre élève a le même prénom, ajoute ton initiale (ex. Léa M.).</span>
         </label>
         <div>
