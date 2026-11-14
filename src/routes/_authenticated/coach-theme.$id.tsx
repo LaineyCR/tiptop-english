@@ -11,7 +11,7 @@ import { DayPlayer } from "@/components/DayPlayer";
 import type { Day } from "@/lib/mission";
 
 export const Route = createFileRoute("/_authenticated/coach-theme/$id")({
-  head: () => ({ meta: [{ title: "Relire la mission — Coach TipTop Go" }, { name: "description", content: "Relire, corriger et publier une mission." }, { property: "og:title", content: "Relire la mission — TipTop Go" }, { property: "og:description", content: "Relire, corriger et publier une mission." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Relire la mission — Coach TipTop English" }, { name: "description", content: "Relire, corriger et publier une mission." }, { property: "og:title", content: "Relire la mission — TipTop English" }, { property: "og:description", content: "Relire, corriger et publier une mission." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Editor,
 });
 

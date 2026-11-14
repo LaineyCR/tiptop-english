@@ -6,9 +6,9 @@ import { DayPlayer } from "@/components/DayPlayer";
 export const Route = createFileRoute("/play/$id/$day")({
   head: ({ params }) => ({
     meta: [
-      { title: `Jour ${params.day} — TipTop Go` },
+      { title: `Jour ${params.day} — TipTop English` },
       { name: "description", content: "Une séance de révision d'anglais de 5 à 7 minutes." },
-      { property: "og:title", content: `Jour ${params.day} — TipTop Go` },
+      { property: "og:title", content: `Jour ${params.day} — TipTop English` },
       { property: "og:description", content: "Une séance de révision d'anglais de 5 à 7 minutes." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },

@@ -79,10 +79,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "TipTop Go" },
+      { title: "TipTop English" },
       { name: "description", content: "L'anglais du collège, expliqué en français, pratiqué en anglais." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "TipTop Go" },
+      { property: "og:title", content: "TipTop English" },
       { property: "og:description", content: "L'anglais du collège, expliqué en français, pratiqué en anglais." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

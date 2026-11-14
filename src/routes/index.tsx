@@ -6,13 +6,14 @@ import { GRADES, publishedThemesQuery, BUILTIN } from "@/lib/themes";
 import { useStudent } from "@/lib/progress";
 import { checkStudentName, unlockStudent } from "@/lib/student.functions";
 import { nameKey, PIN_RE } from "@/lib/student-pin";
+import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "TipTop Go — L'anglais du collège, pas à pas" },
+      { title: "TipTop English — L'anglais du collège, pas à pas" },
       { name: "description", content: "Missions de révision de 5 minutes pour réussir l'anglais au collège : expliqué en français, pratiqué en anglais." },
-      { property: "og:title", content: "TipTop Go — L'anglais du collège, pas à pas" },
+      { property: "og:title", content: "TipTop English — L'anglais du collège, pas à pas" },
       { property: "og:description", content: "Expliqué en français, pratiqué en anglais. 5 jours, 5 minutes par jour." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -42,7 +43,7 @@ function Welcome({ initial, onSave }: { initial: { name: string; grade: string; 
   const clean = name.trim().slice(0, 40);
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 pb-16 pt-10">
-      <p className="font-display text-3xl">TipTop<span className="text-accent">Go!</span></p>
+      <Logo size="text-3xl" />
       <h1 className="mt-8 font-display text-4xl leading-tight">Bienvenue ! 👋</h1>
       <p className="mt-2 text-lg">Comment tu t'appelles ? Ton prénom permet à ta coach de voir ce que tu as fait.</p>
       <form className="mt-6 space-y-5" onSubmit={(e) => { e.preventDefault(); if (clean) onSave({ name: clean, grade, term }); }}>
@@ -88,7 +89,7 @@ function CodeStep({ info, hasDevice, onBack, onDone }: { info: { name: string };
   const digits = (v: string) => v.replace(/\D/g, "").slice(0, 4);
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 pb-16 pt-10">
-      <p className="font-display text-3xl">TipTop<span className="text-accent">Go!</span></p>
+      <Logo size="text-3xl" />
       {hasCode === null && !error ? <p className="mt-10 text-muted-foreground">Un instant…</p> : (
         <form onSubmit={submit} className="mt-8 space-y-5">
           <h1 className="font-display text-4xl leading-tight">{hasCode ? `Re-bonjour ${info.name} ! 👋` : `Bienvenue ${info.name} ! ✨`}</h1>
@@ -117,7 +118,7 @@ function ThemeList({ name, grade, term, onEdit }: { name: string; grade: string;
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 pb-16 pt-8">
       <header className="flex items-center justify-between">
-        <p className="font-display text-2xl">TipTop<span className="text-accent">Go!</span></p>
+        <Logo size="text-2xl" />
         <button onClick={onEdit} className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">{grade} · Trimestre {term}</button>
       </header>
       <h1 className="mt-8 font-display text-4xl">Hello {name} !</h1>

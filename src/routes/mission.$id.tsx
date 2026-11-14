@@ -7,9 +7,9 @@ import { useProgress } from "@/lib/progress";
 export const Route = createFileRoute("/mission/$id")({
   head: () => ({
     meta: [
-      { title: "Ma mission de la semaine — TipTop Go" },
+      { title: "Ma mission de la semaine — TipTop English" },
       { name: "description", content: "5 jours de révision d'anglais, 5 à 7 minutes par jour." },
-      { property: "og:title", content: "Ma mission de la semaine — TipTop Go" },
+      { property: "og:title", content: "Ma mission de la semaine — TipTop English" },
       { property: "og:description", content: "5 jours de révision d'anglais, 5 à 7 minutes par jour." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },

@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
@@ -50,7 +51,7 @@ function ResetPassword() {
 
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 pt-12">
-      <Link to="/" className="font-display text-2xl">TipTop<span className="text-accent">Go!</span></Link>
+      <Link to="/"><Logo size="text-2xl" beta={false} /></Link>
       <h1 className="mt-8 font-display text-4xl">Nouveau mot de passe</h1>
       {ready === null && <p className="mt-4 text-muted-foreground">Vérification du lien…</p>}
       {ready === false && (

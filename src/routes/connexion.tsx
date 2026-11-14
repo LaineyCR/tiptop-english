@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/connexion")({
   head: () => ({
@@ -58,7 +59,7 @@ function Login() {
 
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 pt-12">
-      <Link to="/" className="font-display text-2xl">TipTop<span className="text-accent">Go!</span></Link>
+      <Link to="/"><Logo size="text-2xl" beta={false} /></Link>
       <h1 className="mt-8 font-display text-4xl">Espace coach</h1>
       <p className="mt-2 text-muted-foreground">{mode === "in" ? "Connecte-toi pour gérer tes missions." : mode === "up" ? "Crée ton compte coach (une seule fois)." : "Indique ton e-mail : tu recevras un lien pour choisir un nouveau mot de passe."}</p>
       <form onSubmit={submit} className="mt-6 space-y-4">

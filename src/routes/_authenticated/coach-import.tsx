@@ -6,7 +6,7 @@ import { generateTheme } from "@/lib/coach.functions";
 import { GRADES } from "@/lib/themes";
 
 export const Route = createFileRoute("/_authenticated/coach-import")({
-  head: () => ({ meta: [{ title: "Importer des fiches — Coach TipTop Go" }, { name: "description", content: "Créer une mission de révision depuis tes fiches de cours." }, { property: "og:title", content: "Importer des fiches — TipTop Go" }, { property: "og:description", content: "Créer une mission de révision depuis tes fiches de cours." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Importer des fiches — Coach TipTop English" }, { name: "description", content: "Créer une mission de révision depuis tes fiches de cours." }, { property: "og:title", content: "Importer des fiches — TipTop English" }, { property: "og:description", content: "Créer une mission de révision depuis tes fiches de cours." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: ImportPage,
 });
 

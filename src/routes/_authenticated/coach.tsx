@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
 import { Plus, LogOut, Lightbulb, Trash2, Eye, KeyRound } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
+import { Logo } from "@/components/Logo";
 import { resetStudentCode } from "@/lib/student.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { BUILTIN } from "@/lib/themes";
@@ -19,7 +20,7 @@ function CoachHome() {
   return (
     <main className="mx-auto min-h-screen max-w-3xl px-5 pb-16 pt-8">
       <header className="flex items-center justify-between">
-        <p className="font-display text-2xl">TipTop<span className="text-accent">Go!</span> <span className="text-base text-muted-foreground">· Coach</span></p>
+        <p><Logo size="text-2xl" beta={false} /> <span className="text-base text-muted-foreground">· Coach</span></p>
         <div className="flex items-center gap-3">
           <Link to="/" className="rounded-full bg-secondary px-3 py-1.5 text-xs font-bold text-secondary-foreground">Espace élève</Link>
           <button onClick={() => supabase.auth.signOut().then(() => location.assign("/"))} className="flex items-center gap-1 text-sm text-muted-foreground"><LogOut className="size-4" /> Déconnexion</button>

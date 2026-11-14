@@ -6,7 +6,7 @@ import { themeQuery } from "@/lib/themes";
 import { DayPlayer } from "@/components/DayPlayer";
 
 export const Route = createFileRoute("/_authenticated/coach-preview/$id")({
-  head: () => ({ meta: [{ title: "Aperçu élève — Coach TipTop Go" }, { name: "description", content: "Voir la mission comme les élèves avant publication." }, { property: "og:title", content: "Aperçu élève — Coach TipTop Go" }, { property: "og:description", content: "Voir la mission comme les élèves avant publication." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Aperçu élève — Coach TipTop English" }, { name: "description", content: "Voir la mission comme les élèves avant publication." }, { property: "og:title", content: "Aperçu élève — Coach TipTop English" }, { property: "og:description", content: "Voir la mission comme les élèves avant publication." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: PreviewPage,
 });
 
