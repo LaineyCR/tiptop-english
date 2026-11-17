@@ -12,7 +12,7 @@ export function Logo({ size = "text-3xl", beta = true }: { size?: string; beta?:
             onClick={() => setOpen((o) => !o)}
             aria-label="À propos de la version bêta"
             aria-expanded={open}
-            className="animate-pulse rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground"
+            className="animate-pulse rounded-full border-2 border-beta bg-beta px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-beta-foreground shadow-sm"
           >
             Bêta ✨
           </button>
