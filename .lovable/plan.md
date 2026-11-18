@@ -13,6 +13,11 @@
 - Les missions bonus ne sont jamais dans la liste publique des missions. Personne ne peut les voir en contournant l'écran.
 - Limite honnête : un code à 4 chiffres reste simple. Il suffit pour des exercices d'anglais, pas pour des données sensibles. Le contenu d'une mission bonus ne doit pas contenir d'informations privées.
 
+## Et si elle change d'appareil (téléphone → tablette) ?
+
+- Sur la tablette, elle tape son prénom et son code. Le serveur lui renvoie son identifiant habituel, et elle retrouve sa progression **et** sa mission bonus.
+- Sans le code, rien ne s'affiche. Si elle l'a oublié, « Réinitialiser le code » dans « Qui a fait quoi » lui permet d'en choisir un nouveau.
+
 ## Côté coach (Bibliothèque)
 
 - Chaque mission a un nouveau choix **« Pour : toute la classe / un élève précis »**. Tu choisis le prénom parmi les élèves qui ont un code.
