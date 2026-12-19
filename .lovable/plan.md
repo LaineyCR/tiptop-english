@@ -2,7 +2,7 @@
 
 ## Goal and scope
 
-Create two focused **draft** bonus missions for Margot, alongside the shared 5ème · Term 1 missions. You review them in the coach library and choose when to publish each one. No Cataleya mission in this change, no automatic publishing, and no automatic level assignment.
+Save **« Margot’s plan »** in the coach library as two focused **draft** bonus missions, alongside the shared 5ème · Term 1 missions. You review them there; neither mission is published for students and the app is not deployed. No Cataleya mission in this change and no automatic level assignment.
 
 All student-facing content stays in French for explanations and English for practice. Each mission lasts five days, 5–7 minutes per day, with audio, vocabulary, English practice and record/replay. Keep supportive feedback, required mood checks and optional written feedback; no automated pronunciation scoring.
 
@@ -58,6 +58,7 @@ Use the same Kore voice, complete sentences and steady pace as the existing miss
 ### Coach space
 
 - Add a recipient choice for an imported mission: **whole class / one student**, and show **« Bonus · Margot »** in the library and editor.
+- Identify the two drafts together as **« Margot’s plan »**, with distinct sentence-accuracy and speaking titles. Keep them visible to the coach only, including if a recipient has not yet registered her code.
 - Keep draft editing, student preview, publish and withdraw. Preview sends no results or recordings.
 - Show a Bonus label in **« Qui a fait quoi »** and **« Exercices oraux »**, keeping the exact mission/day, mistake details, feedback and matching recordings.
 - Keep your historical comments private to the coach; they inform exercises but are not copied onto the student page.
@@ -81,7 +82,7 @@ A first name alone is not enough. The existing code check returns a stable histo
 4. Add bounded server functions for bonus lists, by-ID mission access, validated progress restoration and bonus completion submission. Validate assignment, publication state and valid day on bonus submissions and recording uploads. Keep the existing coach role checks and bearer attachment.
 5. Scope student query caches by verified identity; clear private cached data when switching students or resetting a session. Never pass personal content into public metadata or a public page loader.
 6. Reuse the existing `Day[]` content schema and player. Seed the two complete five-day drafts once, validate every day (including vocabulary), and do not seed on page load. Update the coach recipient controls and both student mission entry paths.
-7. Update `SPEC.md`, architecture rules and the roadmap with the personalised-mission model and correct cross-device behaviour. Keep page titles/descriptions app-specific without exposing a student’s private assignment.
+7. Update `SPEC.md`, architecture rules and the roadmap with the personalised-mission model and correct cross-device behaviour. Record the added task to save **« Margot’s plan »** in the library as drafts without deployment. Keep page titles/descriptions app-specific without exposing a student’s private assignment.
 
 ## Checks before completion
 
@@ -94,4 +95,4 @@ A first name alone is not enough. The existing code check returns a stable histo
 
 ## Delivery boundary
 
-Deliver the secure bonus feature and two reviewable drafts for Margot. Her live bonus access waits for her own code registration and your publication decision. Do not publish the app automatically or create further missions in this change.
+After approval, save **« Margot’s plan »** as two reviewable drafts in the coach library and prepare the secure bonus feature in the preview only. Do not publish either mission, deploy the app or create further missions in this change. Saving drafts changes the shared library data, so the coach can see them in the live library too, but students cannot. Her future bonus access waits for her own code registration, your mission-publication decision and a later app deployment.
