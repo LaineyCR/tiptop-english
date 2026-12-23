@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Remove embedded answer circles and replay-like arrows from three bonus illustrations — audited all 33 pictures; pet-feeding picture checked in discovery and listening, published-class scope tests pass.
+
 - [x] Give every vocabulary card in both bonus drafts a distinct matching illustration — all ten days and the walking game checked; class pictures unchanged.
 
 - [x] Make student feedback visible immediately after Date without sideways scrolling — checked signed in at the user's screen size.
