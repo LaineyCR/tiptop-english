@@ -122,6 +122,7 @@ Built from the 5ème Term 1 class documents.
 ## Times and pictures
 - Any vocab chunk or quiz question about a time carries a `time` ("8:45"); it is shown as a drawn clock with numbers 1–12, minute marks and two hands, never a clock emoji.
 - Pictures for objects must be unambiguous at phone size without tapping (one consistent illustration style).
+- Every picture or emoji must show exactly what its sentence says (a football sentence shows football), in all missions, bonus missions and AI drafts; check each card before saving.
 - « Remets dans l'ordre » words are always shuffled and never shown already in the correct order.
 
 ## Student secret code

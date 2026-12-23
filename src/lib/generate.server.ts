@@ -8,7 +8,7 @@ const FORMAT = `Format JSON attendu : { "days": Day[] }
 Day = { "day": number, "emoji": string, "title": string (anglais), "titleFr": string (nom précis du sujet + point de langue, ex. « Mes sensations : BE ou HAVE ? »), "goalFr": string (objectif clair en une phrase), "source": string (nom de la fiche utilisée), "activities": Activity[] }
 Activity est l'un de :
 - { "kind":"bridge", "title":string, "fr":string[] (2-4 phrases courtes en français), "rule":[{"label":string,"text":string}] (optionnel) }
-- { "kind":"vocab", "title":"Les briques du jour", "frIntro":string, "chunks":[{"en":string,"emoji":string}] (4-6 briques, UN emoji chacun) }
+- { "kind":"vocab", "title":"Les briques du jour", "frIntro":string, "chunks":[{"en":string,"emoji":string}] (4-6 briques, UN emoji chacun, qui montre exactement ce que dit la phrase : football → ⚽, jamais un emoji générique ou sans rapport) }
 - { "kind":"listen", "title":string, "frIntro":string, "phrases":[{"en":string,"fr":string,"tip":string optionnel (astuce de prononciation)}] }
 - { "kind":"choice", "title":string, "frIntro":string, "questions":[{"prompt":string,"options":string[2-3],"answer":index,"why":string}] }
 - { "kind":"build", "title":string, "frIntro":string, "items":[{"fr":string,"words":string[] (mots mélangés),"answer":string (les mots dans l'ordre, joints par un espace)}] }
