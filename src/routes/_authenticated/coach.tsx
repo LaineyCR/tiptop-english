@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { BUILTIN } from "@/lib/themes";
 
 export const Route = createFileRoute("/_authenticated/coach")({
-  head: () => ({ meta: [{ title: "Ma bibliothèque — Coach TipTop Go" }, { name: "description", content: "Missions et suivi des élèves." }, { property: "og:title", content: "Coach TipTop Go" }, { property: "og:description", content: "Missions et suivi des élèves." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Ma bibliothèque — Coach TipTop English" }, { name: "description", content: "Missions et suivi des élèves." }, { property: "og:title", content: "Coach TipTop English" }, { property: "og:description", content: "Missions et suivi des élèves." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: CoachHome,
 });
 
@@ -39,16 +39,18 @@ function CoachHome() {
 function Library() {
   const { data, isLoading } = useQuery({
     queryKey: ["coach-themes"],
-    queryFn: async () => (await supabase.from("themes").select("id, grade, term, title, status, created_at, days").order("grade").order("term").order("created_at")).data ?? [],
+    queryFn: async () => (await supabase.from("themes").select("id, grade, term, title, status, created_at, days, assigned_to, plan_name").order("grade").order("term").order("created_at")).data ?? [],
   });
   const qc = useQueryClient();
   const [filter, setFilter] = useState<"all" | "draft" | "published">("all");
   const setStatus = async (id: string, status: "draft" | "published") => {
+    const selected=data?.find(t=>t.id===id);
+    if(status==="published" && selected?.plan_name && !selected.assigned_to){alert("Choisis le destinataire dans la mission avant de publier.");return;}
     if (!confirm(status === "published" ? "Publier ? Les élèves verront cette mission tout de suite." : "Retirer ? Les élèves ne la verront plus.")) return;
     const { error } = await supabase.from("themes").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
     if (error) alert("Impossible de changer le statut."); else qc.invalidateQueries({ queryKey: ["coach-themes"] });
   };
-  const all = [{ id: BUILTIN.id, grade: BUILTIN.grade, term: BUILTIN.term, title: BUILTIN.titleFr, status: "intégrée", days: BUILTIN.days as unknown }, ...(data ?? [])];
+  const all = [{ id: BUILTIN.id, grade: BUILTIN.grade, term: BUILTIN.term, title: BUILTIN.titleFr, status: "intégrée", assigned_to:null, plan_name:null, days: BUILTIN.days as unknown }, ...(data ?? [])];
   const rows = all.filter((r) => filter === "all" || (r.id === BUILTIN.id ? filter === "published" : r.status === filter));
   const groups = new Map<string, typeof rows>();
   rows.forEach((r) => { const k = `${r.grade} · Trimestre ${r.term}`; groups.set(k, [...(groups.get(k) ?? []), r]); });
@@ -71,7 +73,7 @@ function Library() {
                   <div className="flex items-center justify-between rounded-2xl border-2 border-border bg-card p-4"><span className="font-bold">{t.title}</span><span className="text-xs text-muted-foreground">Mission intégrée</span></div>
                 ) : (
                   <Link to="/coach-theme/$id" params={{ id: t.id }} className="flex items-center justify-between rounded-2xl border-2 border-border bg-card p-4 hover:border-primary">
-                    <span className="font-bold">{t.title}</span>
+                    <span className="font-bold">{t.title}{t.plan_name && <span className="block text-xs text-primary">{t.plan_name} · Bonus</span>}</span>
                     <span className={`rounded-full px-2 py-1 text-xs font-bold ${t.status === "published" ? "bg-success text-primary-foreground" : "bg-muted"}`}>{t.status === "published" ? "Publiée" : "Brouillon"}</span>
                   </Link>
                 )}
@@ -118,7 +120,7 @@ function Tracking() {
   };
   const { data: themes } = useQuery({
     queryKey: ["coach-themes-days"],
-    queryFn: async () => (await supabase.from("themes").select("id, days")).data ?? [],
+    queryFn: async () => (await supabase.from("themes").select("id, days, assigned_to, plan_name")).data ?? [],
   });
   const dayName = (themeId: string, day: number) => {
     const days = themeId === BUILTIN.id ? BUILTIN.days : ((themes ?? []).find((t) => t.id === themeId)?.days as { day: number; titleFr?: string }[] | undefined);
@@ -149,7 +151,7 @@ function Tracking() {
             <tbody>
               {list.map((c) => (
                 <Fragment key={c.id}><tr className="border-t border-border">
-                  <td className="hidden break-words py-2 pr-2 align-top lg:table-cell">{c.theme_title}</td><td className="break-words py-2 pr-2 align-top"><span className="mb-1 block text-xs text-muted-foreground lg:hidden">{c.theme_title}</span>{c.day}{dayName(c.theme_id, c.day) ? ` · ${dayName(c.theme_id, c.day)}` : ""}</td>
+                  <td className="hidden break-words py-2 pr-2 align-top lg:table-cell">{c.theme_title}{themes?.find(t=>t.id===c.theme_id)?.plan_name && " · Bonus"}</td><td className="break-words py-2 pr-2 align-top"><span className="mb-1 block text-xs text-muted-foreground lg:hidden">{c.theme_title}{themes?.find(t=>t.id===c.theme_id)?.plan_name && " · Bonus"}</span>{c.day}{dayName(c.theme_id, c.day) ? ` · ${dayName(c.theme_id, c.day)}` : ""}</td>
                   <td className="py-2 align-top"><span className="font-bold">{c.score_max ? `${c.score}/${c.score_max}` : "—"}</span><span className="mt-1 block text-xs lg:hidden">{c.mood_before != null ? MOODS[c.mood_before] : "—"} → {c.mood_after != null ? MOODS[c.mood_after] : "—"}</span></td>
                   <td className="hidden py-2 align-top lg:table-cell">{c.mood_before != null ? MOODS[c.mood_before] : "—"} → {c.mood_after != null ? MOODS[c.mood_after] : "—"}</td>
                   <td className="break-words py-2 align-top">{new Date(c.created_at).toLocaleDateString("fr-FR")}</td>
@@ -195,6 +197,7 @@ function MissionTotals({ list }: { list: { theme_title: string; day: number; sco
 
 function Oral() {
   const qc = useQueryClient();
+  const bonusThemes=useQuery({queryKey:["coach-bonus-labels"],queryFn:async()=>(await supabase.from("themes").select("id,assigned_to,plan_name")).data??[]});
   const { data, isLoading } = useQuery({
     queryKey: ["recordings"],
     queryFn: async () => {
@@ -240,7 +243,7 @@ function Oral() {
                 <tr key={r.id} className="border-t border-border align-top">
                   <td className="space-y-1 py-3 pr-3">
                     <p className="text-muted-foreground">{new Date(r.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</p>
-                    <p><b>{r.theme_title}</b> · Jour {r.day}{r.day_title ? ` · ${r.day_title}` : ""}</p>
+                    <p><b>{r.theme_title}</b>{bonusThemes.data?.find(t=>t.id===r.theme_id)?.assigned_to && <span className="ml-2 rounded-full bg-secondary px-2 py-1 text-xs">Bonus</span>} · Jour {r.day}{r.day_title ? ` · ${r.day_title}` : ""}</p>
                     <p>🇫🇷 {r.prompt_fr}</p>
                     <p className="text-muted-foreground">Modèle : « {r.model} »</p>
                     {r.url ? <audio controls preload="none" src={r.url} className="w-full" /> : <p className="text-destructive">Fichier introuvable</p>}

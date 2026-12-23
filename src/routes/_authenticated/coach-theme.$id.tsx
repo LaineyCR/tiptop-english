@@ -1,10 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Eye, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { regenerateDay } from "@/lib/coach.functions";
+import { assignBonus, listBonusRecipients, regenerateDay } from "@/lib/coach.functions";
 import { daysSchema } from "@/lib/mission-schema";
 import { toTheme } from "@/lib/themes";
 import { DayPlayer } from "@/components/DayPlayer";
@@ -22,6 +22,9 @@ function Editor() {
   const qc = useQueryClient();
   const nav = useNavigate();
   const { data: row } = useQuery({ queryKey: ["coach-theme", id], queryFn: async () => (await supabase.from("themes").select("*").eq("id", id).maybeSingle()).data });
+  const recipients=useQuery({queryKey:["bonus-recipients"],queryFn:()=>listBonusRecipients()});
+  const assign=useServerFn(assignBonus);
+  const assignment=useMutation({mutationFn:assign,onSuccess:async()=>{await qc.invalidateQueries({queryKey:["coach-theme",id]});await qc.invalidateQueries({queryKey:["coach-themes"]});},onError:()=>setMsg("Association impossible : vérifie le code et l’historique de l’élève.")});
   const [days, setDays] = useState<Day[]>([]);
   const [title, setTitle] = useState("");
   const [pitch, setPitch] = useState("");
@@ -35,6 +38,7 @@ function Editor() {
   const updateDay = (i: number, d: Day) => { setDays(days.map((x, j) => (j === i ? d : x))); setDirty(true); };
 
   const save = async (status?: "draft" | "published") => {
+    if(status==="published" && row.plan_name && !row.assigned_to){setMsg("Choisis le destinataire avant de publier ce bonus.");return false;}
     const parsed = daysSchema.safeParse(days);
     if (!parsed.success) { setMsg(`Il reste une erreur à corriger : ${parsed.error.issues[0]?.path.join(" › ")} — ${parsed.error.issues[0]?.message}`); return false; }
     const { error } = await supabase.from("themes").update({ days: parsed.data as never, title_fr: title, title, pitch_fr: pitch, updated_at: new Date().toISOString(), ...(status ? { status } : {}) }).eq("id", id);
@@ -63,6 +67,16 @@ function Editor() {
         <span className={`rounded-full px-3 py-1 text-xs font-bold ${row.status === "published" ? "bg-success text-primary-foreground" : "bg-muted"}`}>{row.status === "published" ? "Publiée" : "Brouillon"}</span>
         {row.source_names.length > 0 && <span className="text-xs text-muted-foreground">Fiches : {row.source_names.join(", ")}</span>}
       </div>
+      <section className="mt-4 rounded-2xl border-2 border-border p-4">
+        {row.plan_name && <h2 className="font-display text-xl">{row.plan_name}</h2>}
+        <label className="block text-sm font-bold">Pour
+          <select aria-label="Destinataire de la mission" disabled={row.status!=="draft"||assignment.isPending} value={row.assigned_to??""} onChange={e=>assignment.mutate({data:{id,historyId:e.target.value||null}})} className="mt-2 block w-full rounded-xl border-2 border-border bg-card p-3">
+            <option value="">{row.plan_name?"Destinataire à choisir · brouillon privé":"Toute la classe"}</option>
+            {recipients.data?.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
+          </select>
+        </label>
+        {row.plan_name && <p className="mt-2 text-xs text-muted-foreground">Brouillon personnel. À relire avant toute publication. La remarque sur « set » reste à confirmer avec la coach.</p>}
+      </section>
       <input value={title} onChange={(e) => { setTitle(e.target.value); setDirty(true); }} className="mt-3 w-full bg-transparent font-display text-4xl outline-none" />
       <textarea value={pitch} onChange={(e) => { setPitch(e.target.value); setDirty(true); }} placeholder="Petite phrase d'accroche pour l'élève (optionnel)" rows={2} className="mt-2 w-full rounded-xl border-2 border-border bg-card p-3 text-sm" />
 

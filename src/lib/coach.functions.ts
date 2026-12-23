@@ -58,3 +58,31 @@ export const regenerateDay = createServerFn({ method: "POST" })
       return { error: "L'IA n'a pas réussi à refaire ce jour. Réessaie." as const };
     }
   });
+
+export const listBonusRecipients=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+  await assertCoach(context);
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  const {data,error}=await supabaseAdmin.from('completions').select('student_name,device_id,created_at,theme_title').order('created_at',{ascending:false}).limit(1000);
+  if(error)throw new Error('Élèves indisponibles.');
+  const seen=new Set<string>();
+  return (data??[]).filter(r=>{if(seen.has(r.device_id))return false;seen.add(r.device_id);return true;}).map(r=>({id:r.device_id,name:r.student_name,label:`${r.student_name} · ${r.theme_title} · ${r.created_at.slice(0,10)}`}));
+});
+export const assignBonus=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(d=>z.object({id:z.string().uuid(),historyId:z.string().uuid().nullable()}).parse(d)).handler(async({data,context})=>{
+  await assertCoach(context);
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  const {data:theme}=await context.supabase.from('themes').select('status,plan_name').eq('id',data.id).single();
+  if(!theme || theme.status!=='draft')throw new Error('Retire la mission avant de changer son destinataire.');
+  if(data.historyId){
+    const {data:history}=await supabaseAdmin.from('completions').select('student_name').eq('device_id',data.historyId).limit(1).single();
+    if(!history)throw new Error('Historique introuvable.');
+    const {nameKey}=await import('./student-pin');
+    const key=nameKey(history.student_name);
+    const {data:student}=await supabaseAdmin.from('student_codes').select('device_id').eq('name_key',key).maybeSingle();
+    if(student && student.device_id!==data.historyId)throw new Error('Le code de cet élève est lié à un autre historique.');
+    const {error}=await supabaseAdmin.from('student_history_links').upsert({name_key:key,history_id:data.historyId});
+    if(error)throw new Error('Association impossible.');
+  }
+  const {error}=await context.supabase.from('themes').update({assigned_to:data.historyId}).eq('id',data.id).eq('status','draft');
+  if(error)throw new Error('Association impossible.');
+  return {ok:true};
+});

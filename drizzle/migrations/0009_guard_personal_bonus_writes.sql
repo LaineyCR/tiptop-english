@@ -1,0 +1,3 @@
+CREATE POLICY "bonus completions server only" ON public.completions AS RESTRICTIVE FOR INSERT TO anon,authenticated WITH CHECK (theme_id='survie' OR EXISTS(SELECT 1 FROM public.themes t WHERE t.id::text=theme_id AND t.status='published' AND t.assigned_to IS NULL AND t.plan_name IS NULL));
+CREATE FUNCTION public.guard_bonus_publish() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF NEW.status='published' AND NEW.plan_name IS NOT NULL AND NEW.assigned_to IS NULL THEN RAISE EXCEPTION 'Choose the bonus recipient before publishing'; END IF; RETURN NEW; END $$;
+CREATE TRIGGER guard_bonus_publish BEFORE INSERT OR UPDATE ON public.themes FOR EACH ROW EXECUTE FUNCTION public.guard_bonus_publish();

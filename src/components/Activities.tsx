@@ -277,7 +277,7 @@ function Recorder({ fr, model }: { fr: string; model: string }) {
 
 export type Mistake = { q: string; expected: string; given: string };
 export type Score = { ok: number; total: number; mistakes?: Mistake[] };
-export type RecordingInfo = { studentName: string; deviceId: string; themeId: string; themeTitle: string; day: number; dayTitle: string };
+export type RecordingInfo = { token?: string | undefined; studentName: string; deviceId: string; themeId: string; themeTitle: string; day: number; dayTitle: string };
 export const RecordingCtx = createContext<RecordingInfo | null>(null);
 
 async function saveRecording(c: RecordingInfo, fr: string, model: string, blob: Blob) {
@@ -285,7 +285,7 @@ async function saveRecording(c: RecordingInfo, fr: string, model: string, blob: 
   const buf = new Uint8Array(await blob.arrayBuffer());
   let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
   try {
-    const r = await uploadRecording({ data: { studentName: c.studentName.slice(0, 40), deviceId: c.deviceId, themeId: c.themeId, themeTitle: c.themeTitle.slice(0, 200), day: c.day, dayTitle: c.dayTitle.slice(0, 200), promptFr: fr, model, ext, audio: btoa(bin) } });
+    const r = await uploadRecording({ data: { ...(c.token?{token:c.token}:{}), studentName: c.studentName.slice(0, 40), deviceId: c.deviceId, themeId: c.themeId, themeTitle: c.themeTitle.slice(0, 200), day: c.day, dayTitle: c.dayTitle.slice(0, 200), promptFr: fr, model, ext, audio: btoa(bin) } });
     if (!r.ok) console.error("recording not saved");
   } catch (e) { console.error("recording not saved", e); }
 }

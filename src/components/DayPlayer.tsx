@@ -52,11 +52,16 @@ export function DayPlayer({ theme, day, preview, onExit }: { theme: Theme; day: 
     prefetchSpeech(t);
   }, [day]);
 
-  const finish = () => {
+  const [saving,setSaving]=useState(false);
+  const [saveError,setSaveError]=useState("");
+  const finish = async () => {
     if (preview) { if (onExit) onExit(); else setStep(-1); return; }
+    setSaving(true); setSaveError("");
+    try {
+    if (student) await recordCompletion({ student, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, moodBefore, moodAfter: mood, score: score.total ? score : null, mistakes, feedback: feedback.trim() || null, bonus:!!theme.assignedTo });
     if (saveKey) localStorage.removeItem(saveKey);
-    complete(day.day, mood!);
-    if (student) void recordCompletion({ student, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, moodBefore, moodAfter: mood, score: score.total ? score : null, mistakes, feedback: feedback.trim() || null });
+    complete(day.day,mood!);
+    } catch {setSaveError("Enregistrement impossible. Réessaie."); setSaving(false);return;}
     nav({ to: "/mission/$id", params: { id: theme.id } });
   };
 
@@ -105,7 +110,7 @@ export function DayPlayer({ theme, day, preview, onExit }: { theme: Theme; day: 
         {step >= 0 && (
           <button onClick={() => setStep(step - 1)} className="mb-4 flex items-center gap-1 text-sm font-semibold text-muted-foreground"><ChevronLeft className="size-4" />{step === 0 ? "Retour au début du jour" : "Étape précédente"}</button>
         )}
-        {step >= 0 && step < total && <RecordingCtx.Provider value={!preview && student ? { studentName: student.name, deviceId: student.deviceId, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, dayTitle: day.titleFr } : null}><ActivityView key={step} a={day.activities[step]!} onDone={(r) => { if (r) { setScore((s) => ({ ok: s.ok + r.ok, total: s.total + r.total })); if (r.mistakes?.length) setMistakes((m) => [...m, ...r.mistakes!]); } setStep(step + 1); }} /></RecordingCtx.Provider>}
+        {step >= 0 && step < total && <RecordingCtx.Provider value={!preview && student ? { studentName: student.name, deviceId: student.deviceId, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, dayTitle: day.titleFr, token: student.token } : null}><ActivityView key={step} a={day.activities[step]!} onDone={(r) => { if (r) { setScore((s) => ({ ok: s.ok + r.ok, total: s.total + r.total })); if (r.mistakes?.length) setMistakes((m) => [...m, ...r.mistakes!]); } setStep(step + 1); }} /></RecordingCtx.Provider>}
         {step === total && (
           <div className="space-y-5 text-center">
             <p className="text-7xl">🎉</p>
@@ -125,7 +130,8 @@ export function DayPlayer({ theme, day, preview, onExit }: { theme: Theme; day: 
               <p className="text-xs text-muted-foreground">Facultatif — tu peux valider ta journée sans rien écrire.</p>
             </div>
             {mood == null && <p className="text-sm font-semibold text-primary">Choisis ton humeur pour valider 👆</p>}
-            <button disabled={mood == null} onClick={finish} className="w-full disabled:opacity-40 rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">{preview ? "Terminer l'aperçu" : "Valider ma journée"}</button>
+            {saveError && <p role="alert">{saveError}</p>}
+            <button disabled={mood == null || saving} onClick={finish} className="w-full disabled:opacity-40 rounded-2xl bg-primary py-4 text-lg font-bold text-primary-foreground">{preview ? "Terminer l'aperçu" : "Valider ma journée"}</button>
           </div>
         )}
       </div>

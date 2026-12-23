@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Check, Lock } from "lucide-react";
 import { themeQuery } from "@/lib/themes";
-import { useProgress } from "@/lib/progress";
+import { useStudent, useProgress } from "@/lib/progress";
 
 export const Route = createFileRoute("/mission/$id")({
   head: () => ({
@@ -20,7 +20,8 @@ export const Route = createFileRoute("/mission/$id")({
 
 function MissionPage() {
   const { id } = Route.useParams();
-  const { data: theme, isLoading } = useQuery(themeQuery(id));
+  const {student}=useStudent();
+  const { data: theme, isLoading } = useQuery({...themeQuery(id,student?.token),enabled:student!==undefined});
   const { progress, reset } = useProgress(id);
   if (isLoading) return <main className="min-h-screen" />;
   if (!theme) return <main className="mx-auto max-w-md p-8 text-center"><p>Mission introuvable.</p><Link to="/" className="underline">Retour</Link></main>;

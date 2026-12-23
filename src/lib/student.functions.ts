@@ -27,16 +27,22 @@ export const unlockStudent = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ name: z.string().trim().min(1).max(40), pin: z.string().regex(PIN_RE), deviceId: z.string().regex(/^[0-9a-fA-F-]{36}$/) }).parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { issueSession } = await import("./student-session.server");
     const key = nameKey(data.name);
     const { data: row } = await supabaseAdmin.from("student_codes").select("*").eq("name_key", key).maybeSingle();
     if (!row) {
-      const { error } = await supabaseAdmin.from("student_codes").insert({ name_key: key, display_name: data.name, device_id: data.deviceId, pin_hash: await makeHash(data.pin) });
+      const { data: link } = await supabaseAdmin.from("student_history_links").select("history_id").eq("name_key",key).maybeSingle();
+      const { data: histories } = await supabaseAdmin.from("completions").select("device_id").ilike("student_name",data.name).limit(500);
+      const ids = [...new Set((histories??[]).map(r=>r.device_id))];
+      if(ids.length>1 && !link) return {ok:false as const,error:"Ta coach doit choisir ton historique avant de créer ton code."};
+      const historyId=link?.history_id ?? ids[0] ?? crypto.randomUUID();
+      const { error } = await supabaseAdmin.from("student_codes").insert({ name_key: key, display_name: data.name, device_id: historyId, pin_hash: await makeHash(data.pin) });
       if (error) return { ok: false as const, error: "Réessaie dans un instant." };
-      return { ok: true as const, deviceId: data.deviceId, created: true };
+      return { ok: true as const, deviceId: historyId, token: await issueSession(data.name,historyId), created: true };
     }
     if (!row.pin_hash) {
       await supabaseAdmin.from("student_codes").update({ pin_hash: await makeHash(data.pin), failed_attempts: 0, locked_until: null, updated_at: new Date().toISOString() }).eq("name_key", key);
-      return { ok: true as const, deviceId: row.device_id, created: true };
+      return { ok: true as const, deviceId: row.device_id, token: await issueSession(data.name,row.device_id), created: true };
     }
     if (row.locked_until && new Date(row.locked_until) > new Date()) {
       return { ok: false as const, error: `Trop d'essais. Attends ${LOCK_MINUTES} minutes ou demande à ta coach.` };
@@ -44,7 +50,7 @@ export const unlockStudent = createServerFn({ method: "POST" })
     const [salt, hash] = row.pin_hash.split(":");
     if ((await hashPin(data.pin, salt!)) === hash) {
       await supabaseAdmin.from("student_codes").update({ failed_attempts: 0, locked_until: null }).eq("name_key", key);
-      return { ok: true as const, deviceId: row.device_id, created: false };
+      return { ok: true as const, deviceId: row.device_id, token: await issueSession(data.name,row.device_id), created: false };
     }
     const fails = row.failed_attempts + 1;
     const lock = fails >= MAX_ATTEMPTS;
@@ -72,6 +78,7 @@ export const resetStudentCode = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertCoach(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("student_sessions").delete().eq("name_key",nameKey(data.name));
     await supabaseAdmin.from("student_codes").update({ pin_hash: null, failed_attempts: 0, locked_until: null, updated_at: new Date().toISOString() }).eq("name_key", nameKey(data.name));
     return { ok: true };
   });

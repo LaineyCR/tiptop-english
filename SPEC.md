@@ -129,3 +129,13 @@ Built from the 5ème Term 1 class documents.
 - A device where the code was entered stays remembered; a new device or the same name elsewhere needs the code, and then restores that student's history.
 - 5 wrong attempts lock the name for 5 minutes. Another student with the same name adds an initial (Margot D.).
 - The coach can « Réinitialiser le code » per student in « Qui a fait quoi »; results are not deleted.
+
+
+## Personal bonus missions
+- Coach library stores private student-specific drafts alongside class missions. “Margot’s plan” contains two five-day revisions: sentence accuracy and clearer speech. Both stay draft; no deployment is authorised.
+- Targets come only from correction-enabled activity and coach oral comments. Margot’s selected history is My habits (11 November 2026); earlier score-only work is not evidence for her targets. No automatic CEFR assignment or pronunciation scoring.
+- themes.assigned_to holds a stable history UUID; plan_name groups private drafts, including unassigned drafts. Public reads exclude assigned missions and personal plans, even by ID. Coach selects an existing history while the mission is draft.
+- PIN verification issues a random student session credential; only its hash is stored in server-only student_sessions. Bonus reads, completions and recordings check the session, assignment and publication. A code reset revokes sessions.
+- student_history_links records coach-selected history when duplicate historical devices exist. Unambiguous legacy history is recovered at registration; ambiguous history requires coach selection.
+- Validated days and confidence restore from completions on a new verified device. Incomplete exercises do not transfer. Shared class missions remain unchanged.
+- Bonus student content excludes private coach comments. Coach preview does not save results or recordings.

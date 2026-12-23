@@ -9,6 +9,7 @@ const TYPES: Record<string, string> = { webm: "audio/webm", ogg: "audio/ogg", m4
 // when the name + history id match a registered student, keeping files in that student's folder.
 export const uploadRecording = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({
+    token:z.string().max(100).optional(),
     studentName: z.string().trim().min(1).max(40),
     deviceId: z.string().regex(/^[0-9a-fA-F-]{36}$/),
     themeId: z.string().min(1).max(100),
@@ -24,6 +25,15 @@ export const uploadRecording = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: student } = await supabaseAdmin.from("student_codes").select("device_id, pin_hash").eq("name_key", nameKey(data.studentName)).maybeSingle();
     if (!student?.pin_hash || student.device_id !== data.deviceId) return { ok: false };
+    const { data: theme }=await supabaseAdmin.from("themes").select("assigned_to,plan_name,status,days").eq("id",data.themeId).maybeSingle();
+    if(data.themeId!=="survie" && (!theme || theme.status!=="published"))return {ok:false};
+    if(theme?.assigned_to || theme?.plan_name){
+      if(!data.token)return {ok:false};
+      const {verifySession,accessibleTheme}=await import("./student-session.server");
+      const verified=await verifySession(data.token);
+      const accessible=await accessibleTheme(data.themeId,verified.history_id);
+      if(!accessible || verified.history_id!==data.deviceId || !Array.isArray(accessible.days) || !accessible.days.some(d=>d&&typeof d==='object'&&!Array.isArray(d)&&d['day']===data.day))return {ok:false};
+    }
     const bytes = Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0));
     if (bytes.byteLength > MAX_BYTES) return { ok: false };
     const path = `rec/${data.deviceId}/${crypto.randomUUID()}.${data.ext}`;

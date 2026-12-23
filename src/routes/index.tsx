@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
+import { listBonusMissions } from "@/lib/bonus.functions";
+import { toTheme } from "@/lib/themes";
 import { GRADES, publishedThemesQuery, BUILTIN } from "@/lib/themes";
 import { useStudent } from "@/lib/progress";
 import { checkStudentName, unlockStudent } from "@/lib/student.functions";
@@ -24,16 +26,19 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const { student, save } = useStudent();
+  const qc=useQueryClient();
   const [editing, setEditing] = useState(true);
   const [pending, setPending] = useState<{ name: string; grade: string; term: number } | null>(null);
   if (student === undefined) return <main className="min-h-screen" />;
-  if (pending) return <CodeStep info={pending} hasDevice={student?.deviceId} onBack={() => setPending(null)} onDone={(deviceId) => { save({ ...pending, deviceId, verified: true }); setPending(null); setEditing(false); }} />;
-  if (!student || editing || !student.verified) return <Welcome initial={student} onSave={(s) => {
+  if (pending) return <CodeStep info={pending} hasDevice={student?.deviceId} onBack={() => setPending(null)} onDone={(deviceId,token) => { qc.removeQueries({queryKey:["theme"]}); qc.removeQueries({queryKey:["bonuses"]}); save({ ...pending, deviceId, token, verified: true }); setPending(null); setEditing(false); }} />;
+  if (!student || editing || !student.verified) return <Welcome initial={student} onSave={async (s) => {
     // Same verified student on this device: no need to type the code again.
-    if (student?.verified && nameKey(student.name) === nameKey(s.name)) { save({ ...s, deviceId: student.deviceId, verified: true }); setEditing(false); }
-    else setPending(s);
+    if (student?.verified && student.token && nameKey(student.name) === nameKey(s.name)) {
+      try {await listBonusMissions({data:{token:student.token}});save({ ...s, deviceId:student.deviceId,token:student.token,verified:true});setEditing(false);return;} catch { /* Ask for a fresh code after expiry or reset. */ }
+    }
+    setPending(s);
   }} />;
-  return <ThemeList name={student.name} grade={student.grade} term={student.term} onEdit={() => setEditing(true)} />;
+  return <ThemeList token={student.token} name={student.name} grade={student.grade} term={student.term} onEdit={() => setEditing(true)} />;
 }
 
 function Welcome({ initial, onSave }: { initial: { name: string; grade: string; term: number } | null; onSave: (s: { name: string; grade: string; term: number }) => void }) {
@@ -67,7 +72,7 @@ function Welcome({ initial, onSave }: { initial: { name: string; grade: string; 
   );
 }
 
-function CodeStep({ info, hasDevice, onBack, onDone }: { info: { name: string }; hasDevice?: string | undefined; onBack: () => void; onDone: (deviceId: string) => void }) {
+function CodeStep({ info, hasDevice, onBack, onDone }: { info: { name: string }; hasDevice?: string | undefined; onBack: () => void; onDone: (deviceId: string,token:string) => void }) {
   const [hasCode, setHasCode] = useState<boolean | null>(null);
   const [pin, setPin] = useState("");
   const [pin2, setPin2] = useState("");
@@ -81,7 +86,7 @@ function CodeStep({ info, hasDevice, onBack, onDone }: { info: { name: string };
     setBusy(true);
     try {
       const r = await unlockStudent({ data: { name: info.name, pin, deviceId: hasDevice ?? crypto.randomUUID() } });
-      if (r.ok) onDone(r.deviceId); else { setError(r.error); setPin(""); }
+      if (r.ok) onDone(r.deviceId,r.token); else { setError(r.error); setPin(""); }
     } catch { setError("Connexion impossible, réessaie."); }
     setBusy(false);
   };
@@ -112,8 +117,9 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   return <button type="button" onClick={onClick} className={`flex-1 rounded-xl border-2 py-2 font-bold ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}>{children}</button>;
 }
 
-function ThemeList({ name, grade, term, onEdit }: { name: string; grade: string; term: number; onEdit: () => void }) {
+function ThemeList({ token, name, grade, term, onEdit }: { token: string | undefined; name: string; grade: string; term: number; onEdit: () => void }) {
   const { data, isLoading } = useQuery(publishedThemesQuery);
+  const bonuses=useQuery({queryKey:["bonuses",token],enabled:!!token,queryFn:async()=> (await listBonusMissions({data:{token:token!}})).map(toTheme),retry:false});
   const themes = (data ?? [BUILTIN]).filter((t) => t.grade === grade && t.term === term);
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 pb-16 pt-8">
@@ -123,6 +129,8 @@ function ThemeList({ name, grade, term, onEdit }: { name: string; grade: string;
       </header>
       <h1 className="mt-8 font-display text-4xl">Hello {name} !</h1>
       <p className="mt-1 text-muted-foreground">Choisis une mission pour réviser ce que tu as vu en classe.</p>
+      {!!bonuses.data?.length && <section className="mt-6 rounded-2xl border-2 border-primary bg-secondary p-4"><h2 className="font-display text-2xl">⭐ Tes missions bonus</h2>{bonuses.data.map(t=><Link key={t.id} to="/mission/$id" params={{id:t.id}} className="mt-3 block rounded-xl bg-card p-3 font-bold">{t.titleFr}<span className="block text-xs font-normal">{t.days.length} jours · Pour toi</span></Link>)}</section>}
+      {bonuses.isError && <p role="alert" className="mt-4 text-sm">Pour retrouver tes bonus, entre à nouveau ton code secret.</p>}
       <ol className="mt-6 space-y-3">
         {themes.map((t) => (
           <li key={t.id}>

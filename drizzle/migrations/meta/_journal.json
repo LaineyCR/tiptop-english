@@ -57,6 +57,20 @@
       "when": 1794573811571,
       "tag": "0007_server_only_recording_uploads",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798045154167,
+      "tag": "0008_personal_bonus_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798045259187,
+      "tag": "0009_guard_personal_bonus_writes",
+      "breakpoints": true
     }
   ]
 }

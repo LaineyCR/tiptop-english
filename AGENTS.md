@@ -38,3 +38,6 @@ use the editor.
 - Every day follows the 3-step spiral (bridge in French → vocab chunks audio+emoji → practice/mission in English); new days must include a `vocab` activity.
 - Spoken examples use one continuous Kore recording per text with sentence punctuation, steady-pace instructions, and leading PCM silence; never fall back to browser speech, which changes voice and can clip beginnings.
 - Optional choice-activity instructionEn is validated with mission content and played with its title through the shared speech path so instructions keep the same audio standards as examples.
+
+- Personal mission access uses server-verified hashed student sessions and stable history UUID assignments, never the browser verified flag or a history UUID as a secret; public theme reads exclude personal plans, and bonus writes require verified assignment.
+- Historical identity ambiguity is resolved by a coach-selected student_history_links entry, never by merging histories; completion reads restore only validated progress for the verified identity.

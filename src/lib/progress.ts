@@ -1,3 +1,4 @@
+import { getStudentProgress, saveBonusCompletion } from "./bonus.functions";
 import { getSpeech } from "./speech.functions";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,7 +18,16 @@ function read(themeId: string): Progress {
 
 export function useProgress(themeId: string) {
   const [p, setP] = useState<Progress>(empty);
-  useEffect(() => setP(read(themeId)), [themeId]);
+  useEffect(() => {
+    setP(read(themeId)); let active=true;
+    const stored=JSON.parse(localStorage.getItem("tiptop-go-student")||"null") as Student|null;
+    if(stored?.token) void getStudentProgress({data:{id:themeId,token:stored.token}}).then(rows=>{
+      if(!active) return; const local=read(themeId);
+      for(const row of rows) if(!local.done.includes(row.day)){local.done.push(row.day); if(row.mood_after!==null)local.confidence[row.day]=row.mood_after;}
+      localStorage.setItem(keyFor(themeId),JSON.stringify(local));setP(local);
+    }).catch(()=>{});
+    return ()=>{active=false;};
+  }, [themeId]);
   const save = (next: Progress) => { localStorage.setItem(keyFor(themeId), JSON.stringify(next)); setP(next); };
   return {
     progress: p,
@@ -31,7 +41,7 @@ export function useProgress(themeId: string) {
 
 // ---- Student identity: first name only, kept on this device ----
 const NAME_KEY = "tiptop-go-student";
-export type Student = { name: string; deviceId: string; grade: string; term: number; verified?: boolean };
+export type Student = { name: string; deviceId: string; grade: string; term: number; token?: string; verified?: boolean };
 
 export function useStudent() {
   const [s, setS] = useState<Student | null | undefined>(undefined);
@@ -48,7 +58,11 @@ export function useStudent() {
   return { student: s, save };
 }
 
-export async function recordCompletion(c: { student: Student; themeId: string; themeTitle: string; day: number; moodBefore: number | null; moodAfter: number | null; score?: { ok: number; total: number } | null; mistakes?: { q: string; expected: string; given: string }[]; feedback?: string | null }) {
+export async function recordCompletion(c: { student: Student; themeId: string; themeTitle: string; day: number; moodBefore: number | null; moodAfter: number | null; score?: { ok: number; total: number } | null; mistakes?: { q: string; expected: string; given: string }[]; feedback?: string | null; bonus?: boolean }) {
+  if(c.bonus) {
+    if(!c.student.token) throw new Error("Entre à nouveau ton code secret.");
+    await saveBonusCompletion({data:{token:c.student.token,id:c.themeId,day:c.day,moodBefore:c.moodBefore!,moodAfter:c.moodAfter!,score:c.score??null,mistakes:c.mistakes??[],feedback:c.feedback??null}});return;
+  }
   const { error } = await supabase.from("completions").insert({
     student_name: c.student.name.slice(0, 40), device_id: c.student.deviceId, theme_id: c.themeId,
     theme_title: c.themeTitle.slice(0, 200), day: c.day, mood_before: c.moodBefore, mood_after: c.moodAfter, score: c.score?.ok ?? null, score_max: c.score?.total ?? null, mistakes: (c.mistakes ?? []).slice(0, 50), feedback: c.feedback?.slice(0, 500) ?? null,

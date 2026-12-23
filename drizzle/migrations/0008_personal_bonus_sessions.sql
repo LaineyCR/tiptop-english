@@ -1,0 +1,16 @@
+ALTER TABLE public.themes ADD COLUMN assigned_to uuid NULL, ADD COLUMN plan_name text NULL;
+CREATE INDEX themes_assigned_to_idx ON public.themes(assigned_to, created_at);
+DROP POLICY "public reads published" ON public.themes;
+DROP POLICY "coach reads all" ON public.themes;
+CREATE POLICY "public reads shared published" ON public.themes FOR SELECT TO anon USING(status='published' AND assigned_to IS NULL AND plan_name IS NULL);
+CREATE POLICY "coach or shared published reads" ON public.themes FOR SELECT TO authenticated USING ((status='published' AND assigned_to IS NULL AND plan_name IS NULL) OR (select public.has_role((select auth.uid()),'coach')));
+CREATE TABLE public.student_sessions(token_hash text PRIMARY KEY, name_key text NOT NULL, history_id uuid NOT NULL, expires_at timestamptz NOT NULL);
+GRANT ALL ON public.student_sessions TO service_role;
+REVOKE ALL ON public.student_sessions FROM anon, authenticated;
+ALTER TABLE public.student_sessions ENABLE ROW LEVEL SECURITY;
+CREATE INDEX student_sessions_name_idx ON public.student_sessions(name_key);
+CREATE TABLE public.student_history_links(name_key text PRIMARY KEY, history_id uuid NOT NULL);
+GRANT ALL ON public.student_history_links TO service_role;
+ALTER TABLE public.student_history_links ENABLE ROW LEVEL SECURITY;
+CREATE INDEX student_history_links_history_idx ON public.student_history_links(history_id);
+CREATE INDEX completions_history_theme_idx ON public.completions(device_id,theme_id,created_at);

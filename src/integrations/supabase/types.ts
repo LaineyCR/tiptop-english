@@ -143,13 +143,53 @@ export type Database = {
         }
         Relationships: []
       }
+      student_history_links: {
+        Row: {
+          history_id: string
+          name_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          history_id: string
+          name_key: string
+        }
+        Update: {
+          history_id?: string
+          name_key?: string
+        }
+        Relationships: []
+      }
+      student_sessions: {
+        Row: {
+          expires_at: string
+          history_id: string
+          name_key: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at: string
+          history_id: string
+          name_key: string
+          token_hash: string
+        }
+        Update: {
+          expires_at?: string
+          history_id?: string
+          name_key?: string
+          token_hash?: string
+        }
+        Relationships: []
+      }
       themes: {
         Row: {
+          assigned_to: string | null
           created_at: string
           days: NonNullable<Json>
           grade: string
           id: string
           pitch_fr: string
+          plan_name: string | null
           source_names: string[]
           status: string
           term: number
@@ -159,11 +199,13 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          assigned_to?: string | null
           created_at?: string
           days?: NonNullable<Json>
           grade?: string
           id?: string
           pitch_fr?: string
+          plan_name?: string | null
           source_names?: string[]
           status?: string
           term?: number
@@ -172,11 +214,13 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          assigned_to?: string | null
           created_at?: string
           days?: NonNullable<Json>
           grade?: string
           id?: string
           pitch_fr?: string
+          plan_name?: string | null
           source_names?: string[]
           status?: string
           term?: number
