@@ -1,5 +1,6 @@
 import { render, screen, cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 vi.mock("@/lib/progress", () => ({
   useStudent: () => ({ student: { name: "Léa", grade: "5ème", term: 1, deviceId: "test-device", verified: true }, save: vi.fn() }),
@@ -16,7 +17,7 @@ describe("Student entry", () => {
   it("starts with an empty name even when the last student is verified", () => {
     const Home = Route.options.component;
     if (!Home) throw new Error("Missing home component");
-    render(<Home />);
+    render(<QueryClientProvider client={new QueryClient()}><Home /></QueryClientProvider>);
     expect(screen.getByRole("textbox")).toHaveValue("");
   });
 });

@@ -26,8 +26,15 @@ export const themeQuery = (id: string, token?: string) => queryOptions({
   queryKey: ["theme", id, token ?? "public"],
   queryFn: async (): Promise<Theme | null> => {
     if (id === BUILTIN.id) return BUILTIN;
-    if(token) { const row=await getStudentTheme({data:{id,token}}); return row?toTheme(row):null; }
-    const { data } = await supabase.from("themes").select("id, grade, term, title, title_fr, pitch_fr, days").eq("id", id).maybeSingle();
+    if (token) {
+      try {
+        const row = await getStudentTheme({ data: { id, token } });
+        if (row) return toTheme(row);
+      } catch { /* An expired session must not block shared class missions. */ }
+    }
+    let query = supabase.from("themes").select("id, grade, term, title, title_fr, pitch_fr, days").eq("id", id);
+    if (token) query = query.eq("status", "published").is("assigned_to", null).is("plan_name", null);
+    const { data } = await query.maybeSingle();
     return data ? toTheme(data) : null;
   },
 });

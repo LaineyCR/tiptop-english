@@ -8,8 +8,8 @@
 - [x] Library: Publier/Retirer buttons + Brouillons/Publiées filter
 - [x] Create "My habits" draft mission (5ème T1)
 
-- [ ] Save « Margot’s plan » as two coach-only drafts; never publish or deploy.
-- [ ] Add secure student bonus access, cross-device validated progress and coach assignment controls.
-- [ ] Verify access rules, drafts, student/coach screens and package update.
-- [ ] Resolve Margot’s two histories with coach choice before assigning her bonuses.
-- [ ] Link both drafts to Margot’s “My habits” history (11 Nov); use only correction-enabled evidence for all bonus plans.
+- [x] Save « Margot’s plan » as two coach-only drafts; never publish or deploy — confirmed in library and live rows.
+- [x] Add secure student bonus access, cross-device validated progress and coach assignment controls — access tests pass.
+- [x] Verify access rules, drafts, student entry/coach library screens and package update — build OK; 26 tests pass. Real second-device replay remains untested.
+- [x] Resolve Margot’s two histories with coach choice before assigning her bonuses.
+- [x] Link both drafts to Margot’s “My habits” history (11 Nov); use only correction-enabled evidence for all bonus plans.
