@@ -21,7 +21,7 @@ export type Database = {
           device_id: string
           feedback: string | null
           id: string
-          mistakes: Json
+          mistakes: NonNullable<Json>
           mood_after: number | null
           mood_before: number | null
           score: number | null
@@ -30,13 +30,14 @@ export type Database = {
           theme_id: string
           theme_title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day: number
           device_id: string
           feedback?: string | null
           id?: string
-          mistakes?: Json
+          mistakes?: NonNullable<Json>
           mood_after?: number | null
           mood_before?: number | null
           score?: number | null
@@ -51,7 +52,7 @@ export type Database = {
           device_id?: string
           feedback?: string | null
           id?: string
-          mistakes?: Json
+          mistakes?: NonNullable<Json>
           mood_after?: number | null
           mood_before?: number | null
           score?: number | null
@@ -77,6 +78,7 @@ export type Database = {
           theme_id: string
           theme_title: string
         }
+        ComputedFields: never
         Insert: {
           coach_comment?: string | null
           created_at?: string
@@ -118,6 +120,7 @@ export type Database = {
           pin_hash: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_id: string
@@ -143,7 +146,7 @@ export type Database = {
       themes: {
         Row: {
           created_at: string
-          days: Json
+          days: NonNullable<Json>
           grade: string
           id: string
           pitch_fr: string
@@ -154,9 +157,10 @@ export type Database = {
           title_fr: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          days?: Json
+          days?: NonNullable<Json>
           grade?: string
           id?: string
           pitch_fr?: string
@@ -169,7 +173,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          days?: Json
+          days?: NonNullable<Json>
           grade?: string
           id?: string
           pitch_fr?: string
@@ -188,6 +192,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -205,7 +210,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      coach_exists: { Args: never; Returns: boolean }
+      coach_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
