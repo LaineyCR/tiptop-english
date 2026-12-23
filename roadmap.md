@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Give every vocabulary card in both bonus drafts a distinct matching illustration — all ten days and the walking game checked; class pictures unchanged.
+
 - [x] Make student feedback visible immediately after Date without sideways scrolling — checked signed in at the user's screen size.
 - [x] Show oral recordings as a clear student overview with names, counts and latest dates — checked signed in, groups expand to recordings.
 

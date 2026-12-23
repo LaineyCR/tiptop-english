@@ -1,4 +1,5 @@
 import { vocabImage } from "@/lib/vocab-images";
+import { bonusImage } from "@/lib/bonus-images";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { uploadRecording } from "@/lib/recording.functions";
 import { Volume2, Snail, Languages, Mic, Square, Play, Check, X, RotateCcw } from "lucide-react";
@@ -290,10 +291,14 @@ async function saveRecording(c: RecordingInfo, fr: string, model: string, blob: 
   } catch (e) { console.error("recording not saved", e); }
 }
 
+export const PictureMissionCtx = createContext<string | null>(null);
+
 function Pic({ c, size }: { c: { en: string; emoji: string; time?: string }; size: string }) {
+  const missionId = useContext(PictureMissionCtx);
   if (c.time) return <Clock time={c.time} className={size} />;
-  const src = vocabImage(c.en);
-  return src ? <img src={src} alt="" loading="lazy" width={816} height={816} className={`${size} w-auto rounded-xl object-cover`} /> : <span className="text-5xl">{c.emoji}</span>;
+  const bonusSrc = bonusImage(missionId, c.en);
+  const src = bonusSrc ?? vocabImage(c.en);
+  return src ? <img src={src} alt="" loading="lazy" width={816} height={816} className={bonusSrc ? "h-40 w-full rounded-xl object-contain" : `${size} w-auto rounded-xl object-cover`} /> : <span className="text-5xl">{c.emoji}</span>;
 }
 
 export function ActivityView({ a, onDone }: { a: Activity; onDone: (r?: Score) => void }) {

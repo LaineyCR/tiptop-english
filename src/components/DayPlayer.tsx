@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ChevronLeft } from "lucide-react";
 import type { Theme } from "@/lib/themes";
 import { prefetchSpeech, recordCompletion, stopSpeaking, useProgress, useStudent } from "@/lib/progress";
-import { ActivityView, RecordingCtx, type Mistake } from "@/components/Activities";
+import { ActivityView, PictureMissionCtx, RecordingCtx, type Mistake } from "@/components/Activities";
 import type { Day } from "@/lib/mission";
 
 const MOODS = ["😰", "😕", "🙂", "😄"];
@@ -110,7 +110,7 @@ export function DayPlayer({ theme, day, preview, onExit }: { theme: Theme; day: 
         {step >= 0 && (
           <button onClick={() => setStep(step - 1)} className="mb-4 flex items-center gap-1 text-sm font-semibold text-muted-foreground"><ChevronLeft className="size-4" />{step === 0 ? "Retour au début du jour" : "Étape précédente"}</button>
         )}
-        {step >= 0 && step < total && <RecordingCtx.Provider value={!preview && student ? { studentName: student.name, deviceId: student.deviceId, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, dayTitle: day.titleFr, token: student.token } : null}><ActivityView key={step} a={day.activities[step]!} onDone={(r) => { if (r) { setScore((s) => ({ ok: s.ok + r.ok, total: s.total + r.total })); if (r.mistakes?.length) setMistakes((m) => [...m, ...r.mistakes!]); } setStep(step + 1); }} /></RecordingCtx.Provider>}
+        {step >= 0 && step < total && <PictureMissionCtx.Provider value={theme.id}><RecordingCtx.Provider value={!preview && student ? { studentName: student.name, deviceId: student.deviceId, themeId: theme.id, themeTitle: theme.titleFr, day: day.day, dayTitle: day.titleFr, token: student.token } : null}><ActivityView key={step} a={day.activities[step]!} onDone={(r) => { if (r) { setScore((s) => ({ ok: s.ok + r.ok, total: s.total + r.total })); if (r.mistakes?.length) setMistakes((m) => [...m, ...r.mistakes!]); } setStep(step + 1); }} /></RecordingCtx.Provider></PictureMissionCtx.Provider>}
         {step === total && (
           <div className="space-y-5 text-center">
             <p className="text-7xl">🎉</p>
