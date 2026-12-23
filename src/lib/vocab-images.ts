@@ -31,6 +31,10 @@ import notebook from "@/assets/vocab/notebook.jpg";
 import scissors from "@/assets/vocab/scissors.jpg";
 import schoolbag from "@/assets/vocab/schoolbag.jpg";
 import maths from "@/assets/vocab/maths.jpg";
+import goToSchool from "@/assets/vocab/go-to-school.jpg";
+import brushTeeth from "@/assets/vocab/brush-teeth.jpg";
+import playFootball from "@/assets/vocab/play-football.jpg";
+import goSwimming from "@/assets/vocab/go-swimming.jpg";
 
 const IMAGES: Record<string, string> = {
   "i'm cold.": cold, "i'm hot.": hot, "i'm thirsty.": thirsty, "i have a headache.": headache, "i have a stomachache.": stomachache,
@@ -40,6 +44,7 @@ const IMAGES: Record<string, string> = {
   "what's your name?": name, "how old are you?": age, "where do you live?": live, "when is your birthday?": birthday, "i tidy my room.": tidyRoom,
   "a pencil case": pencilCase, "a ruler": ruler, "a highlighter": highlighter, "a glue stick": glueStick, "a notebook": notebook, "scissors": scissors, "a schoolbag": schoolbag, "maths": maths,
   "is there a ruler in my bag? yes, there is": ruler,
+  "i go to school five days a week.": goToSchool, "i brush my teeth twice a day.": brushTeeth, "i play football twice a week.": playFootball, "i go swimming once a week.": goSwimming,
 };
 
 /** Illustration for a vocab chunk (matched on its English text); undefined → fall back to the emoji. */
