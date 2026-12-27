@@ -32,7 +32,7 @@ use the editor.
 ## Project rules
 - Lesson content types live in src/lib/mission.ts (validated by src/lib/mission-schema.ts); Week 1 is built in, imported missions are rows in the `themes` table with the same Day[] JSON, so screens render any mission generically.
 - AI drafting runs server-side in src/lib/generate.server.ts via coach-only server functions; .docx text is extracted in the browser, PDFs/images are sent to the model directly.
-- Imported missions use 1–5 consecutive days chosen from source content, never padding to five; progress and previews use the actual day count.
+- Imported missions use 1–5 consecutive days chosen from source content, never padding to five; progress and previews use the actual day count. No duplicate or reworded questions within a day or across days; reuse content only for a different learning task.
 - Students have no accounts: first name + 4-digit code (hashed in `student_codes`, server-only access via src/lib/student.functions.ts) maps to a stable history id kept in localStorage; completed days (with mistake details) go to `completions`, recordings upload to the private `recordings` bucket + `recordings` table (anon insert, coach-only read/comment).
 - Coach access = `coach` row in user_roles (first account auto-assigned by trigger); coach pages live under src/routes/_authenticated/.
 - The product/learning specification lives in SPEC.md at the project root; update it in the same change as any learning-model or content-structure change.

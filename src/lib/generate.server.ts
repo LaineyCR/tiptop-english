@@ -20,7 +20,8 @@ Règles pédagogiques (obligatoires) :
 - Choisis 1 à 5 jours selon la richesse réelle des fiches. Une fiche courte reste courte : aucun jour ajouté pour remplir une semaine. Chaque jour a un objectif distinct.
 - Spirale en 3 étapes chaque jour, dans cet ordre : 1) bridge en français, 2) vocab (briques audio + image, aucune traduction), 3) pratique en anglais. Choisis les activités pertinentes, pas systématiquement listen + choice + build + speak.
 - Un jour de consolidation orale peut contenir seulement bridge, vocab avec practiceOnly:true, puis speak : pas de quiz écrit ni de jeu de reconnaissance répété.
-- Ne répète pas la même question ou le même exercice d'un jour à l'autre. Une reprise sert un nouveau but (reconnaître → construire → parler), sans quiz de mémorisation arbitraire lorsque plusieurs réponses sont grammaticalement correctes.
+- À l'intérieur d'un même jour, ne duplique ni ne reformule une question, une consigne ou un exercice pour demander deux fois la même réponse. Chaque activité doit apporter une tâche réellement différente.
+- Ne répète pas la même question ou le même exercice d'un jour à l'autre. Une brique ou une phrase peut revenir seulement pour un nouveau but (reconnaître → construire → parler), jamais pour refaire le même quiz; pas de quiz de mémorisation arbitraire lorsque plusieurs réponses sont grammaticalement correctes.
 - Pas de lettres de liste (A, B, F…) comme noms de personnages. Les variations de sujet autorisées restent dans les notions de la fiche.
 - Utilise UNIQUEMENT le contenu, le vocabulaire et les phrases des fiches fournies. N'invente pas de nouvelle notion.
 - Ton bienveillant, tutoiement, zéro stress. Phrases courtes. Séances courtes adaptées au contenu, sans imposer une durée artificielle.

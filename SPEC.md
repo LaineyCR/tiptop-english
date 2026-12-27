@@ -96,7 +96,7 @@ Built from the 5ème Term 1 class documents.
   Each completed day is sent with the first name (theme, day, mood before/after,
   date) to the coach's "Qui a fait quoi" view. Same first name = add an initial.
 - Activity kinds: `bridge`, `vocab`, `listen`, `choice`, `build`, `speak`.
-- Each day has a distinct purpose; avoid filler days and duplicate questions. Oral consolidation uses bridge → vocab with `practiceOnly: true` (listen/repeat, no matching quiz) → speak. Existing vocab games are unchanged when the flag is absent.
+- Each day has a distinct purpose; avoid filler days and duplicate or reworded questions within the same day and across days. Vocabulary may be recycled only for a genuinely different task (recognise → build → speak), not to repeat a quiz. Oral consolidation uses bridge → vocab with `practiceOnly: true` (listen/repeat, no matching quiz) → speak. Existing vocab games are unchanged when the flag is absent.
 - New imports validate consecutive day numbers from 1, with at most 5 days; existing coach-edited content keeps its broader schema limit. Progress summaries use the mission's actual day count.
 - 5ème T2 “My School Profile” uses three days: personality/BE, school habits with singular/plural subjects and nouns, then speaking-only consolidation. Same lesson vocabulary, varied tasks; no new grammar beyond the supplied lesson and requested subject contrasts.
 - Choice activities may include `instructionEn`; their full title and English
