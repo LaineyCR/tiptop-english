@@ -158,7 +158,7 @@ function Tracking() {
             <button onClick={() => del(`tous les résultats de ${name}`, list.map((c) => c.id))} className="mr-3 flex items-center gap-1 rounded-full border-2 border-border px-3 py-1 text-xs font-bold text-muted-foreground"><Trash2 className="size-3" />Tout supprimer</button>
             <span className="text-xs text-muted-foreground">Dernière activité : {new Date(list[0]!.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
           </div>
-          <MissionTotals list={list} />
+          <MissionTotals list={list} themes={themes ?? []} />
           <div className="mt-3 overflow-x-auto">
           <table className="w-full table-fixed text-xs sm:text-sm">
             <thead className="text-left text-muted-foreground"><tr><th className="hidden w-[14%] lg:table-cell">Mission</th><th className="w-[30%] lg:w-[22%]">Jour</th><th className="w-[12%] lg:w-[8%]">Score</th><th className="hidden w-[12%] lg:table-cell">Humeur avant → après</th><th className="w-[18%] lg:w-[14%]">Date</th><th className="w-[34%] px-2 lg:w-[24%]">Retour de l’élève</th><th className="w-[6%]"></th></tr></thead>
@@ -195,14 +195,14 @@ function Tracking() {
   );
 }
 
-function MissionTotals({ list }: { list: { theme_title: string; day: number; score: number | null; score_max: number | null }[] }) {
+function MissionTotals({ list, themes }: { list: { theme_id: string; theme_title: string; day: number; score: number | null; score_max: number | null }[]; themes: { id: string; days: unknown }[] }) {
   const m = new Map<string, { ok: number; total: number; days: Set<number> }>();
-  list.forEach((c) => { const t = m.get(c.theme_title) ?? { ok: 0, total: 0, days: new Set<number>() }; t.days.add(c.day); if (c.score_max) { t.ok += c.score ?? 0; t.total += c.score_max; } m.set(c.theme_title, t); });
+  list.forEach((c) => { const t = m.get(c.theme_id) ?? { ok: 0, total: 0, days: new Set<number>() }; t.days.add(c.day); if (c.score_max) { t.ok += c.score ?? 0; t.total += c.score_max; } m.set(c.theme_id, t); });
   return (
     <div className="mt-3 flex flex-wrap gap-2">
       {[...m].map(([t, v]) => (
         <span key={t} className="rounded-xl bg-secondary px-3 py-2 text-sm text-secondary-foreground">
-          <b>{t}</b> · {v.days.size}/5 jours · {v.total ? `⭐ ${v.ok}/${v.total} (${Math.round((100 * v.ok) / v.total)} %)` : "pas encore de score"}
+          <b>{list.find(c => c.theme_id === t)?.theme_title}</b> · {v.days.size}{(() => { const days = t === BUILTIN.id ? BUILTIN.days : themes.find(x => x.id === t)?.days; return Array.isArray(days) ? `/${days.length}` : ""; })()} jours · {v.total ? `⭐ ${v.ok}/${v.total} (${Math.round((100 * v.ok) / v.total)} %)` : "pas encore de score"}
         </span>
       ))}
     </div>

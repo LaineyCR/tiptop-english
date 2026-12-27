@@ -12,7 +12,7 @@ French, then practised entirely in English.
 
 - **Name:** TipTop Go (from "TipTop English") — fun for francophones, not tied
   to one grade. First version targets 5ème, Term 1.
-- **Format:** weekly 5-day missions, 5–7 minutes per day.
+- **Format:** imported missions have 1–5 short days, chosen from source content rather than a forced week. Published mission content is never rewritten by this rule.
 - **Tone:** supportive, non-punitive. Mistakes are explained, never sanctioned.
 - **Audience:** student-only for now; no coach/teacher dashboard yet.
 
@@ -86,7 +86,7 @@ Built from the 5ème Term 1 class documents.
   built in). New missions are imported by the coach and stored in Lovable
   Cloud, organised Classe → Trimestre → Thème.
 - **Import flow (coach only):** upload class sheets (.docx, PDF, photos) → AI
-  drafts a 5-day mission following the 3-step spiral → coach reviews, edits,
+  drafts a compact 1–5-day mission following the 3-step spiral → coach reviews, edits,
   previews, can redo one day with a note → publish / unpublish.
 - **Revise, don't re-teach:** imported missions reinforce what was taught in
   class. French bridges recall the essentials and the French trap in 2–4
@@ -96,6 +96,9 @@ Built from the 5ème Term 1 class documents.
   name (theme, day, mood before/after, date) to the coach's "Qui a fait quoi"
   view. Same first name = add an initial.
 - Activity kinds: `bridge`, `vocab`, `listen`, `choice`, `build`, `speak`.
+- Each day has a distinct purpose; avoid filler days and duplicate questions. Oral consolidation uses bridge → vocab with `practiceOnly: true` (listen/repeat, no matching quiz) → speak. Existing vocab games are unchanged when the flag is absent.
+- New imports validate consecutive day numbers from 1, with at most 5 days; existing coach-edited content keeps its broader schema limit. Progress summaries use the mission's actual day count.
+- 5ème T2 “My School Profile” uses three days: personality/BE, school habits with singular/plural subjects and nouns, then speaking-only consolidation. Same lesson vocabulary, varied tasks; no new grammar beyond the supplied lesson and requested subject contrasts.
 - Choice activities may include `instructionEn`; their full title and English
   instruction use the shared model-audio playback, including imported content.
 - All model audio, regardless of mission source, uses the shared `speak()` →

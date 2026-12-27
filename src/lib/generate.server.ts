@@ -1,5 +1,5 @@
 import { generateResponse } from "@lovable.dev/ai-gateway";
-import { daySchema, daysSchema } from "./mission-schema";
+import { daySchema, importedDaysSchema } from "./mission-schema";
 import type { Day } from "./mission";
 
 export type SourceFile = { name: string; kind: "text" | "pdf" | "image"; data: string };
@@ -8,7 +8,7 @@ const FORMAT = `Format JSON attendu : { "days": Day[] }
 Day = { "day": number, "emoji": string, "title": string (anglais), "titleFr": string (nom précis du sujet + point de langue, ex. « Mes sensations : BE ou HAVE ? »), "goalFr": string (objectif clair en une phrase), "source": string (nom de la fiche utilisée), "activities": Activity[] }
 Activity est l'un de :
 - { "kind":"bridge", "title":string, "fr":string[] (2-4 phrases courtes en français), "rule":[{"label":string,"text":string}] (optionnel) }
-- { "kind":"vocab", "title":"Les briques du jour", "frIntro":string, "chunks":[{"en":string,"emoji":string}] (4-6 briques, UN emoji chacun, qui montre exactement ce que dit la phrase : football → ⚽, jamais un emoji générique ou sans rapport) }
+- { "kind":"vocab", "title":"Les briques du jour", "frIntro":string, "practiceOnly":boolean optionnel (true pour un jour oral sans jeu de reconnaissance), "chunks":[{"en":string,"emoji":string}] (3-6 briques en phrases, UN emoji chacun, qui montre exactement ce que dit la phrase : football → ⚽, jamais un emoji générique ou sans rapport) }
 - { "kind":"listen", "title":string, "frIntro":string, "phrases":[{"en":string,"fr":string,"tip":string optionnel (astuce de prononciation)}] }
 - { "kind":"choice", "title":string, "frIntro":string, "questions":[{"prompt":string,"options":string[2-3],"answer":index,"why":string}] }
 - { "kind":"build", "title":string, "frIntro":string, "items":[{"fr":string,"words":string[] (mots mélangés),"answer":string (les mots dans l'ordre, joints par un espace)}] }
@@ -17,9 +17,13 @@ Activity est l'un de :
 const RULES = `Tu crées une mission de RÉVISION pour une élève française de collège qui a déjà vu cette leçon en classe.
 Règles pédagogiques (obligatoires) :
 - Réviser et renforcer, NE PAS réenseigner : le pont en français (bridge) rappelle en 2-4 phrases l'essentiel et le piège français, il ne refait pas le cours.
-- Spirale en 3 étapes chaque jour, dans cet ordre : 1) bridge en français, 2) vocab (briques audio + emoji, aucune traduction), 3) pratique en anglais (listen puis choice ou build) et finir par speak quand c'est pertinent.
+- Choisis 1 à 5 jours selon la richesse réelle des fiches. Une fiche courte reste courte : aucun jour ajouté pour remplir une semaine. Chaque jour a un objectif distinct.
+- Spirale en 3 étapes chaque jour, dans cet ordre : 1) bridge en français, 2) vocab (briques audio + image, aucune traduction), 3) pratique en anglais. Choisis les activités pertinentes, pas systématiquement listen + choice + build + speak.
+- Un jour de consolidation orale peut contenir seulement bridge, vocab avec practiceOnly:true, puis speak : pas de quiz écrit ni de jeu de reconnaissance répété.
+- Ne répète pas la même question ou le même exercice d'un jour à l'autre. Une reprise sert un nouveau but (reconnaître → construire → parler), sans quiz de mémorisation arbitraire lorsque plusieurs réponses sont grammaticalement correctes.
+- Pas de lettres de liste (A, B, F…) comme noms de personnages. Les variations de sujet autorisées restent dans les notions de la fiche.
 - Utilise UNIQUEMENT le contenu, le vocabulaire et les phrases des fiches fournies. N'invente pas de nouvelle notion.
-- Ton bienveillant, tutoiement, zéro stress. Phrases courtes. 5 à 7 minutes par jour.
+- Ton bienveillant, tutoiement, zéro stress. Phrases courtes. Séances courtes adaptées au contenu, sans imposer une durée artificielle.
 - Anglais britannique simple, adapté à 11-13 ans.
 - Pour "build", "answer" doit être exactement les "words" remis dans l'ordre et joints par des espaces.
 Réponds uniquement en JSON.`;
@@ -45,8 +49,8 @@ async function ask(prompt: string, files: SourceFile[]): Promise<unknown> {
 }
 
 export async function draftMission(opts: { title: string; grade: string; term: number; files: SourceFile[] }): Promise<Day[]> {
-  const raw = (await ask(`Crée une mission de 5 jours (day 1 à 5) pour le thème « ${opts.title} », classe de ${opts.grade}, trimestre ${opts.term}. Le jour 5 peut être un « Boss » qui mélange les pièges des jours précédents.`, opts.files)) as { days?: unknown };
-  return daysSchema.parse(raw.days) as Day[];
+  const raw = (await ask(`Crée une mission compacte de 1 à 5 jours pour le thème « ${opts.title} », classe de ${opts.grade}, trimestre ${opts.term}. Choisis le minimum de jours utiles d'après les fiches, numérotés de 1 à N. N'étire jamais une courte leçon en 5 jours. Une consolidation finale n'est utile que si elle change la tâche, par exemple parler plutôt que refaire les mêmes quiz.`, opts.files)) as { days?: unknown };
+  return importedDaysSchema.parse(raw.days) as Day[];
 }
 
 export async function redraftDay(opts: { title: string; grade: string; day: Day; files: SourceFile[]; note?: string | undefined }): Promise<Day> {

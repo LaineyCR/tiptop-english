@@ -1,5 +1,6 @@
 import { vocabImage } from "@/lib/vocab-images";
 import { bonusImage } from "@/lib/bonus-images";
+import { schoolProfileImage } from "@/lib/school-profile-images";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { uploadRecording } from "@/lib/recording.functions";
 import { Volume2, Snail, Languages, Mic, Square, Play, Check, X, RotateCcw } from "lucide-react";
@@ -82,7 +83,7 @@ function Vocab({ a, onDone }: { a: Extract<Activity, { kind: "vocab" }>; onDone:
             </button>
           ))}
         </div>
-        <button onClick={startPlay} className="w-full rounded-2xl bg-primary py-3 font-bold text-primary-foreground">On joue ! 🎧</button>
+        <button onClick={a.practiceOnly ? () => onDone() : startPlay} className="w-full rounded-2xl bg-primary py-3 font-bold text-primary-foreground">{a.practiceOnly ? "À moi de parler →" : "On joue ! 🎧"}</button>
       </div>
     );
 
@@ -296,7 +297,7 @@ export const PictureMissionCtx = createContext<string | null>(null);
 function Pic({ c, size }: { c: { en: string; emoji: string; time?: string }; size: string }) {
   const missionId = useContext(PictureMissionCtx);
   if (c.time) return <Clock time={c.time} className={size} />;
-  const bonusSrc = bonusImage(missionId, c.en);
+  const bonusSrc = schoolProfileImage(missionId, c.en) ?? bonusImage(missionId, c.en);
   const src = bonusSrc ?? vocabImage(c.en);
   return src ? <img src={src} alt="" loading="lazy" width={816} height={816} className={bonusSrc ? "h-40 w-full rounded-xl object-contain" : `${size} w-auto rounded-xl object-cover`} /> : <span className="text-5xl">{c.emoji}</span>;
 }

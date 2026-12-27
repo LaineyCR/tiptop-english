@@ -8,9 +8,9 @@ export const Route = createFileRoute("/mission/$id")({
   head: () => ({
     meta: [
       { title: "Ma mission de la semaine — TipTop English" },
-      { name: "description", content: "5 jours de révision d'anglais, 5 à 7 minutes par jour." },
+      { name: "description", content: "Des séances courtes de révision d'anglais, adaptées au contenu de ta mission." },
       { property: "og:title", content: "Ma mission de la semaine — TipTop English" },
-      { property: "og:description", content: "5 jours de révision d'anglais, 5 à 7 minutes par jour." },
+      { property: "og:description", content: "Des séances courtes de révision d'anglais, adaptées au contenu de ta mission." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],

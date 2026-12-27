@@ -1,0 +1,277 @@
+[
+  {
+    "day": 1,
+    "title": "Personality: after BE",
+    "titleFr": "Mon caractère : les nuances après BE",
+    "goalFr": "Décris ton caractère et place sometimes, often, not very et quite après BE.",
+    "emoji": "😊",
+    "source": "Your Profile at school",
+    "activities": [
+      {
+        "kind": "bridge",
+        "title": "Un rappel, puis à toi",
+        "fr": [
+          "La fiche décrit le caractère : cheerful (joyeux), grumpy (grognon), touchy (susceptible), chatty (bavard).",
+          "Avec BE, la fréquence vient après am ou is : I am sometimes cheerful.",
+          "Not very veut dire « pas très » et quite « assez » : ce sont des nuances, pas des fréquences."
+        ]
+      },
+      {
+        "kind": "vocab",
+        "title": "Les briques du jour",
+        "frIntro": "Écoute chaque phrase et associe-la à sa scène. Les images montrent le sens ; la fréquence s’écoute dans la phrase.",
+        "chunks": [
+          {
+            "en": "I am sometimes cheerful.",
+            "emoji": "😄"
+          },
+          {
+            "en": "I am often grumpy.",
+            "emoji": "😠"
+          },
+          {
+            "en": "I am not very touchy.",
+            "emoji": "🙂"
+          },
+          {
+            "en": "She is quite chatty.",
+            "emoji": "🗣️"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "title": "Où placer le petit mot ?",
+        "frIntro": "Choisis l’ordre correct. On vérifie la place des mots, pas ta mémoire d’une humeur imposée.",
+        "questions": [
+          {
+            "prompt": "Choose the correct sentence.",
+            "options": [
+              "I sometimes am cheerful.",
+              "I am sometimes cheerful."
+            ],
+            "answer": 1,
+            "why": "Avec BE, sometimes se place après am."
+          },
+          {
+            "prompt": "Which sentence means « pas très susceptible »?",
+            "options": [
+              "I am never touchy.",
+              "I am not very touchy."
+            ],
+            "answer": 1,
+            "why": "Not very signifie « pas très » ; never signifie « jamais »."
+          },
+          {
+            "prompt": "Which sentence means « assez bavarde »?",
+            "options": [
+              "She is quite chatty.",
+              "She is seldom chatty."
+            ],
+            "answer": 0,
+            "why": "Quite donne une intensité (« assez »). Seldom indique une fréquence (« rarement »)."
+          }
+        ]
+      },
+      {
+        "kind": "build",
+        "title": "Une phrase, sans modèle",
+        "frIntro": "Remets cette nouvelle combinaison dans l’ordre.",
+        "items": [
+          {
+            "fr": "Je suis rarement bavarde.",
+            "words": [
+              "chatty",
+              "I",
+              "seldom",
+              "am"
+            ],
+            "answer": "I am seldom chatty"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "day": 2,
+    "title": "School habits: one person or several?",
+    "titleFr": "Mes habitudes : une personne ou plusieurs ?",
+    "goalFr": "Compare he/she et we/they : wears/wear, does/do, gets/get ; distingue his best et their best.",
+    "emoji": "👥",
+    "source": "Your Profile at school",
+    "activities": [
+      {
+        "kind": "bridge",
+        "title": "Le sujet change, le verbe aussi",
+        "fr": [
+          "Pour une habitude, l’adverbe vient avant le verbe : He mostly wears bright colours.",
+          "Avec he ou she, garde -s/-es : wears, does, gets. Avec I, we ou they : wear, do, get.",
+          "Une personne : he does his best. Plusieurs : they do their best. Bright colours et school things sont des noms pluriels ; c’est le sujet qui commande le verbe. Un nom : one colour ; plusieurs : bright colours. One school thing devient school things."
+        ]
+      },
+      {
+        "kind": "vocab",
+        "title": "Les briques du jour",
+        "frIntro": "Écoute chaque phrase et associe-la à sa scène. Les images montrent le sens ; la fréquence s’écoute dans la phrase.",
+        "chunks": [
+          {
+            "en": "He mostly wears bright colours.",
+            "emoji": "👕"
+          },
+          {
+            "en": "They mostly wear bright colours.",
+            "emoji": "👥"
+          },
+          {
+            "en": "He usually does his best.",
+            "emoji": "✍️"
+          },
+          {
+            "en": "They usually do their best.",
+            "emoji": "📝"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "title": "Un sujet, la bonne forme",
+        "frIntro": "Lis le sujet : une personne ou plusieurs ? Choisis la phrase entière.",
+        "questions": [
+          {
+            "prompt": "He: choose the sentence about his clothing habit.",
+            "options": [
+              "He mostly wear bright colours.",
+              "He mostly wears bright colours."
+            ],
+            "answer": 1,
+            "why": "He désigne une personne : wears avec -s ; mostly reste avant le verbe."
+          },
+          {
+            "prompt": "Two students: choose the correct sentence.",
+            "options": [
+              "They mostly wears bright colours.",
+              "They mostly wear bright colours."
+            ],
+            "answer": 1,
+            "why": "They désigne plusieurs personnes : wear sans -s. Colours reste pluriel."
+          },
+          {
+            "prompt": "One student: choose the correct sentence.",
+            "options": [
+              "He usually does his best.",
+              "He usually do their best."
+            ],
+            "answer": 0,
+            "why": "He → does et his best ; plusieurs personnes → they do their best."
+          },
+          {
+            "prompt": "Several students: choose the correct sentence.",
+            "options": [
+              "They seldom gets into trouble.",
+              "They seldom get into trouble."
+            ],
+            "answer": 1,
+            "why": "They → get ; he/she → gets. Seldom reste avant le verbe."
+          },
+          {
+            "prompt": "One object: choose the correct noun phrase.",
+            "options": [
+              "One school things.",
+              "One school thing."
+            ],
+            "answer": 1,
+            "why": "One désigne un seul objet : thing sans -s. Plusieurs objets : school things."
+          }
+        ]
+      },
+      {
+        "kind": "build",
+        "title": "Passe du groupe à une personne",
+        "frIntro": "Construis deux contrastes nouveaux, sans refaire le quiz.",
+        "items": [
+          {
+            "fr": "Elle a rarement des ennuis.",
+            "words": [
+              "trouble",
+              "She",
+              "gets",
+              "seldom",
+              "into"
+            ],
+            "answer": "She seldom gets into trouble"
+          },
+          {
+            "fr": "Nous n’oublions jamais nos affaires scolaires.",
+            "words": [
+              "school",
+              "never",
+              "our",
+              "We",
+              "things",
+              "forget"
+            ],
+            "answer": "We never forget our school things"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "day": 3,
+    "title": "My school profile: speaking challenge",
+    "titleFr": "Mon profil à l’école : à toi de parler",
+    "goalFr": "Enregistre ton profil, puis décris une personne et un groupe : aucune question écrite.",
+    "emoji": "🎙️",
+    "source": "Your Profile at school",
+    "activities": [
+      {
+        "kind": "bridge",
+        "title": "Aujourd’hui, seulement ta voix",
+        "fr": [
+          "Tu as déjà travaillé l’ordre des mots. Aujourd’hui, tu l’utilises en parlant : aucun quiz ni phrase à reconstruire.",
+          "Choisis des phrases qui te ressemblent. Les modèles sont des exemples : tu peux changer la fréquence avec les mots de la fiche.",
+          "Prépare une courte prise, écoute-toi, puis recommence seulement si tu le souhaites. La coach écoutera, sans note automatique de prononciation."
+        ]
+      },
+      {
+        "kind": "vocab",
+        "title": "Les briques pour parler",
+        "frIntro": "Écoute et répète ces phrases. Puis passe directement à ton enregistrement : aucun quiz aujourd’hui.",
+        "chunks": [
+          {
+            "en": "I am sometimes cheerful.",
+            "emoji": "😄"
+          },
+          {
+            "en": "She is quite chatty.",
+            "emoji": "🗣️"
+          },
+          {
+            "en": "They usually do their best.",
+            "emoji": "📝"
+          }
+        ],
+        "practiceOnly": true
+      },
+      {
+        "kind": "speak",
+        "title": "Trois prises, trois intentions",
+        "frIntro": "D’abord toi, puis une personne, puis un groupe. Écoute le modèle seulement si tu en as besoin. Tes phrases peuvent différer du modèle.",
+        "prompts": [
+          {
+            "fr": "Ton profil : dis deux phrases sur ton caractère et une sur tes affaires scolaires. Choisis ce qui te ressemble.",
+            "model": "I am sometimes cheerful. I am not very touchy. I never forget my school things."
+          },
+          {
+            "fr": "Une personne : décris son caractère et son habitude. Garde is, wears ou does avec he/she.",
+            "model": "She is quite chatty. He usually does his best."
+          },
+          {
+            "fr": "Un groupe : parle de leurs vêtements et de leurs efforts. Garde wear et do avec they, sans -s.",
+            "model": "They mostly wear bright colours. They usually do their best."
+          }
+        ]
+      }
+    ]
+  }
+]

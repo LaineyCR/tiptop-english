@@ -58,7 +58,7 @@ function ImportPage() {
     <main className="mx-auto min-h-screen max-w-xl px-5 pb-16 pt-6">
       <Link to="/coach" className="inline-flex items-center gap-1 text-sm"><ArrowLeft className="size-4" /> Bibliothèque</Link>
       <h1 className="mt-4 font-display text-4xl">Importer des fiches</h1>
-      <p className="mt-2 text-muted-foreground">L'IA prépare une mission de révision de 5 jours à partir de tes fiches. Tu pourras tout relire et corriger avant de publier.</p>
+      <p className="mt-2 text-muted-foreground">L'IA prépare une mission de révision de 1 à 5 jours, selon le contenu de tes fiches — sans étirer une courte leçon. Tu pourras tout relire et corriger avant de publier.</p>
       <div className="mt-6 space-y-5">
         <label className="block"><span className="text-sm font-bold">Thème</span>
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="Ex. School Life, Food, Hobbies…" className="mt-1 w-full rounded-2xl border-2 border-border bg-card px-4 py-3 outline-none focus:border-primary" /></label>

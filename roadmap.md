@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Adapt imported mission length and progress summaries to actual content — compact import schema tested; import wording checked on screen.
+- [x] Rewrite My School Profile as a three-day 5ème T2 draft with singular/plural practice and a speaking day — saved and verified in the coach editor.
+- [x] Verify illustrations, preview, content rules and tests without publishing — three days checked, oral day skips quizzes, 39 tests pass; published rows unchanged.
+
 - [x] Remove embedded answer circles and replay-like arrows from three bonus illustrations — audited all 33 pictures; pet-feeding picture checked in discovery and listening, published-class scope tests pass.
 
 - [x] Give every vocabulary card in both bonus drafts a distinct matching illustration — all ten days and the walking game checked; class pictures unchanged.

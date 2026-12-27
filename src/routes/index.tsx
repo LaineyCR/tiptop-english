@@ -16,7 +16,7 @@ export const Route = createFileRoute("/")({
       { title: "TipTop English — L'anglais du collège, pas à pas" },
       { name: "description", content: "Missions de révision de 5 minutes pour réussir l'anglais au collège : expliqué en français, pratiqué en anglais." },
       { property: "og:title", content: "TipTop English — L'anglais du collège, pas à pas" },
-      { property: "og:description", content: "Expliqué en français, pratiqué en anglais. 5 jours, 5 minutes par jour." },
+      { property: "og:description", content: "Expliqué en français, pratiqué en anglais. Des missions courtes adaptées aux leçons." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
