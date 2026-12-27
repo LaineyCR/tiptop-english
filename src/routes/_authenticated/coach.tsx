@@ -5,6 +5,7 @@ import { Plus, LogOut, Lightbulb, Trash2, Eye, KeyRound } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Logo } from "@/components/Logo";
 import { resetStudentCode } from "@/lib/student.functions";
+import { listBonusRecipients } from "@/lib/coach.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { BUILTIN } from "@/lib/themes";
 
@@ -42,11 +43,22 @@ function Library() {
     queryFn: async () => (await supabase.from("themes").select("id, grade, term, title, status, created_at, days, assigned_to, plan_name").order("grade").order("term").order("created_at")).data ?? [],
   });
   const qc = useQueryClient();
+  const recipients = useQuery({ queryKey: ["bonus-recipients"], queryFn: () => listBonusRecipients() });
   const [filter, setFilter] = useState<"all" | "draft" | "published">("all");
   const setStatus = async (id: string, status: "draft" | "published") => {
-    const selected=data?.find(t=>t.id===id);
-    if(status==="published" && selected?.plan_name && !selected.assigned_to){alert("Choisis le destinataire dans la mission avant de publier.");return;}
-    if (!confirm(status === "published" ? "Publier ? Les élèves verront cette mission tout de suite." : "Retirer ? Les élèves ne la verront plus.")) return;
+    const selected = data?.find((t) => t.id === id);
+    if (status === "published" && selected?.plan_name && !selected.assigned_to) { alert("Choisis le destinataire dans la mission avant de publier."); return; }
+    const student = selected?.plan_name
+      ? recipients.data?.find((r) => r.id === selected.assigned_to)?.name ?? "l’élève choisi"
+      : null;
+    const warning = status === "published"
+      ? student
+        ? `Publier ce bonus ? ${student} sera la seule personne à le voir, après avoir saisi son code secret.`
+        : "Publier ? Les élèves verront cette mission tout de suite."
+      : student
+        ? `Retirer ce bonus ? ${student} ne le verra plus.`
+        : "Retirer ? Les élèves ne la verront plus.";
+    if (!confirm(warning)) return;
     const { error } = await supabase.from("themes").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
     if (error) alert("Impossible de changer le statut."); else qc.invalidateQueries({ queryKey: ["coach-themes"] });
   };
@@ -80,7 +92,9 @@ function Library() {
                 <Link to="/coach-preview/$id" params={{ id: t.id }} className="mt-2 ml-4 inline-flex items-center gap-1 rounded-xl border-2 border-border px-3 py-1 text-sm font-bold"><Eye className="size-4" /> Aperçu élève</Link>
                 {t.id !== BUILTIN.id && (
                   <button onClick={() => setStatus(t.id, t.status === "published" ? "draft" : "published")} className={`mt-2 ml-4 rounded-xl px-3 py-1.5 text-sm font-bold ${t.status === "published" ? "bg-muted" : "bg-primary text-primary-foreground"}`}>
-                    {t.status === "published" ? "Retirer (brouillon)" : "Publier pour les élèves"}
+                    {t.status === "published"
+                      ? t.plan_name ? "Retirer ce bonus (brouillon)" : "Retirer (brouillon)"
+                      : t.plan_name ? "Publier ce bonus" : "Publier pour les élèves"}
                   </button>
                 )}
                 <DayGoals days={t.days} />

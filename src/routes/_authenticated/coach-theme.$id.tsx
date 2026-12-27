@@ -36,14 +36,27 @@ function Editor() {
   if (!row) return <main className="p-10 text-muted-foreground">Chargement…</main>;
 
   const updateDay = (i: number, d: Day) => { setDays(days.map((x, j) => (j === i ? d : x))); setDirty(true); };
+  const student = row.plan_name
+    ? recipients.data?.find((r) => r.id === row.assigned_to)?.name ?? "l’élève choisi"
+    : null;
 
   const save = async (status?: "draft" | "published") => {
     if(status==="published" && row.plan_name && !row.assigned_to){setMsg("Choisis le destinataire avant de publier ce bonus.");return false;}
+    if (status && student) {
+      const warning = status === "published"
+        ? `Publier ce bonus ? ${student} sera la seule personne à le voir, après avoir saisi son code secret.`
+        : `Retirer ce bonus ? ${student} ne le verra plus.`;
+      if (!confirm(warning)) return false;
+    }
     const parsed = daysSchema.safeParse(days);
     if (!parsed.success) { setMsg(`Il reste une erreur à corriger : ${parsed.error.issues[0]?.path.join(" › ")} — ${parsed.error.issues[0]?.message}`); return false; }
     const { error } = await supabase.from("themes").update({ days: parsed.data as never, title_fr: title, title, pitch_fr: pitch, updated_at: new Date().toISOString(), ...(status ? { status } : {}) }).eq("id", id);
     if (error) { setMsg("Enregistrement impossible."); return false; }
-    setMsg(status === "published" ? "Publiée ! Les élèves la voient maintenant." : status === "draft" ? "Retirée : les élèves ne la voient plus." : "Enregistré ✓");
+    setMsg(status === "published"
+      ? student ? `Bonus publié : ${student} peut maintenant le voir avec son code secret.` : "Publiée ! Les élèves la voient maintenant."
+      : status === "draft"
+        ? student ? `Bonus retiré : ${student} ne le voit plus.` : "Retirée : les élèves ne la voient plus."
+        : "Enregistré ✓");
     setDirty(false);
     await qc.invalidateQueries({ queryKey: ["coach-theme", id] });
     await qc.invalidateQueries({ queryKey: ["themes"] });
@@ -99,8 +112,8 @@ function Editor() {
       <div className="sticky bottom-0 mt-6 flex flex-wrap gap-2 bg-background py-3">
         <button onClick={() => save()} disabled={!dirty} className="rounded-2xl border-2 border-primary px-4 py-3 font-bold disabled:opacity-40">Enregistrer</button>
         {row.status === "draft"
-          ? <button onClick={() => save("published")} className="flex-1 rounded-2xl bg-primary px-4 py-3 font-bold text-primary-foreground">Publier pour les élèves</button>
-          : <button onClick={() => save("draft")} className="flex-1 rounded-2xl bg-muted px-4 py-3 font-bold">Retirer (repasser en brouillon)</button>}
+          ? <button onClick={() => save("published")} className="flex-1 rounded-2xl bg-primary px-4 py-3 font-bold text-primary-foreground">{student ? "Publier ce bonus" : "Publier pour les élèves"}</button>
+          : <button onClick={() => save("draft")} className="flex-1 rounded-2xl bg-muted px-4 py-3 font-bold">{student ? "Retirer ce bonus (brouillon)" : "Retirer (repasser en brouillon)"}</button>}
         <button onClick={remove} aria-label="Supprimer" className="rounded-2xl border-2 border-border px-4 py-3 text-destructive"><Trash2 className="size-4" /></button>
       </div>
     </main>
