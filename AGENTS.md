@@ -32,6 +32,7 @@ use the editor.
 ## Project rules
 - Lesson content types live in src/lib/mission.ts (validated by src/lib/mission-schema.ts); Week 1 is built in, imported missions are rows in the `themes` table with the same Day[] JSON, so screens render any mission generically.
 - AI drafting runs server-side in src/lib/generate.server.ts via coach-only server functions; .docx text is extracted in the browser, PDFs/images are sent to the model directly.
+- Imported missions use 1–5 consecutive days chosen from source content, never padding to five; progress and previews use the actual day count.
 - Students have no accounts: first name + 4-digit code (hashed in `student_codes`, server-only access via src/lib/student.functions.ts) maps to a stable history id kept in localStorage; completed days (with mistake details) go to `completions`, recordings upload to the private `recordings` bucket + `recordings` table (anon insert, coach-only read/comment).
 - Coach access = `coach` row in user_roles (first account auto-assigned by trigger); coach pages live under src/routes/_authenticated/.
 - The product/learning specification lives in SPEC.md at the project root; update it in the same change as any learning-model or content-structure change.
@@ -39,5 +40,5 @@ use the editor.
 - Spoken examples use one continuous Kore recording per text with sentence punctuation, steady-pace instructions, and leading PCM silence; never fall back to browser speech, which changes voice and can clip beginnings.
 - Optional choice-activity instructionEn is validated with mission content and played with its title through the shared speech path so instructions keep the same audio standards as examples.
 
-- Personal mission access uses server-verified hashed student sessions and stable history UUID assignments, never the browser verified flag or a history UUID as a secret; public theme reads exclude personal plans, and bonus writes require verified assignment.
+- Personal mission access uses first name + PIN to obtain a server-verified hashed student session, then a stable history UUID assignment; never trust the browser verified flag or use a history UUID as a secret. Public theme reads exclude personal plans, and bonus reads, writes and recordings require verified assignment.
 - Historical identity ambiguity is resolved by a coach-selected student_history_links entry, never by merging histories; completion reads restore only validated progress for the verified identity.

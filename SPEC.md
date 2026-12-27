@@ -1,6 +1,6 @@
 # TipTop Go — Product & Learning Specification
 
-Living document. Updated as the prototype evolves. Last update: 2026-11-09.
+Living document. Updated as the prototype evolves. Last update: 2026-12-27.
 
 ## 1. Vision
 
@@ -12,7 +12,7 @@ French, then practised entirely in English.
 
 - **Name:** TipTop Go (from "TipTop English") — fun for francophones, not tied
   to one grade. First version targets 5ème, Term 1.
-- **Format:** imported missions have 1–5 short days, chosen from source content rather than a forced week. Published mission content is never rewritten by this rule.
+- **Format:** imported missions have 1–5 short days, chosen from source content rather than a forced week. A short lesson may need only one, two or three days; never add repetitive days to reach five. Published mission content is never rewritten by this rule.
 - **Tone:** supportive, non-punitive. Mistakes are explained, never sanctioned.
 - **Audience:** student-only for now; no coach/teacher dashboard yet.
 
@@ -91,10 +91,10 @@ Built from the 5ème Term 1 class documents.
 - **Revise, don't re-teach:** imported missions reinforce what was taught in
   class. French bridges recall the essentials and the French trap in 2–4
   sentences; the AI may only use content from the coach's sheets.
-- **Students:** free access, no password. First name (mandatory), class and
-  term are kept on the device. Each completed day is sent with the first
-  name (theme, day, mood before/after, date) to the coach's "Qui a fait quoi"
-  view. Same first name = add an initial.
+- **Students:** no full accounts. First name (mandatory) + 4-digit secret code
+  protect a stable history across devices. Class and term are kept on the device.
+  Each completed day is sent with the first name (theme, day, mood before/after,
+  date) to the coach's "Qui a fait quoi" view. Same first name = add an initial.
 - Activity kinds: `bridge`, `vocab`, `listen`, `choice`, `build`, `speak`.
 - Each day has a distinct purpose; avoid filler days and duplicate questions. Oral consolidation uses bridge → vocab with `practiceOnly: true` (listen/repeat, no matching quiz) → speak. Existing vocab games are unchanged when the flag is absent.
 - New imports validate consecutive day numbers from 1, with at most 5 days; existing coach-edited content keeps its broader schema limit. Progress summaries use the mission's actual day count.
@@ -106,9 +106,12 @@ Built from the 5ème Term 1 class documents.
   continuous playback, and a 60 ms opening buffer. Normal playback is 1×;
   slow playback is 0.75×. Old cached examples are updated on their next listen.
   Playback failures offer a retry rather than switching to device speech.
-- Progress per mission lives in localStorage; completed days are also
-  recorded (first name only) for the coach.
-- Voice recordings never leave the device and are discarded on page exit.
+- Progress per mission lives in localStorage; completed days are also recorded
+  for the coach. After code verification on a new device, validated completed days
+  and confidence restore from completions; incomplete exercises do not transfer.
+- Voice recordings are saved in private storage for coach feedback. Personal
+  bonus recordings additionally require the verified student session and matching
+  mission assignment.
 - Coach account: the first account created becomes the coach; nobody else
   gets access. The sign-in form is password-manager friendly (Edge, Chrome,
   Safari). « Se souvenir de cet appareil » (on by default); unchecked = signed
@@ -136,10 +139,12 @@ Built from the 5ème Term 1 class documents.
 
 
 ## Personal bonus missions
-- Coach library stores private student-specific drafts alongside class missions. “Margot’s plan” contains two five-day revisions: sentence accuracy and clearer speech. Both stay draft; no deployment is authorised.
-- Targets come only from correction-enabled activity and coach oral comments. Margot’s selected history is My habits (11 November 2026); earlier score-only work is not evidence for her targets. No automatic CEFR assignment or pronunciation scoring.
-- themes.assigned_to holds a stable history UUID; plan_name groups private drafts, including unassigned drafts. Public reads exclude assigned missions and personal plans, even by ID. Coach selects an existing history while the mission is draft.
-- PIN verification issues a random student session credential; only its hash is stored in server-only student_sessions. Bonus reads, completions and recordings check the session, assignment and publication. A code reset revokes sessions.
-- student_history_links records coach-selected history when duplicate historical devices exist. Unambiguous legacy history is recovered at registration; ambiguous history requires coach selection.
+- Coach library stores private student-specific missions alongside shared class missions. “Margot’s plan” contains two five-day revisions: sentence accuracy and clearer speech, based on her “My habits” history from 11 November 2026.
+- Personal bonuses appear next to shared class missions only for the assigned, code-verified student. Publishing a bonus never makes it visible to other students.
+- Targets come only from correction-enabled activity and coach oral comments; earlier score-only work is not evidence. No automatic CEFR assignment or pronunciation scoring.
+- themes.assigned_to holds a stable history UUID selected by the coach; plan_name groups private drafts, including unassigned drafts. First name alone is never the assignment key.
+- Public reads exclude assigned missions and personal plans, even by ID. Coach selects an existing history while the mission is draft.
+- PIN verification issues a random student session credential; only its hash is stored in server-only student_sessions. Bonus reads, completions and recordings check the session, assignment and publication. A code reset revokes sessions without deleting results.
+- student_history_links records coach-selected history when duplicate historical devices exist. Unambiguous legacy history is recovered at registration; ambiguous history requires coach selection and histories are never merged automatically.
 - Validated days and confidence restore from completions on a new verified device. Incomplete exercises do not transfer. Shared class missions remain unchanged.
 - Bonus student content excludes private coach comments. Coach preview does not save results or recordings.
