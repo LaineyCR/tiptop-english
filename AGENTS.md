@@ -36,7 +36,8 @@ use the editor.
 - Students have no accounts: first name + 4-digit code (hashed in `student_codes`, server-only access via src/lib/student.functions.ts) maps to a stable history id kept in localStorage; completed days (with mistake details) go to `completions`, recordings upload to the private `recordings` bucket + `recordings` table (anon insert, coach-only read/comment).
 - Coach access = `coach` row in user_roles (first account auto-assigned by trigger); coach pages live under src/routes/_authenticated/.
 - The product/learning specification lives in SPEC.md at the project root; update it in the same change as any learning-model or content-structure change.
-- Every day follows the 3-step spiral (bridge in French → vocab chunks audio+emoji → practice/mission in English); new days must include a `vocab` activity.
+- Every day follows the 3-step spiral (bridge in French → vocab chunks audio+picture → practice/mission in English); new days must include a `vocab` activity.
+- New missions, imports and personal bonus drafts use clear drawn illustrations in the approved style (flat, clean outlines, blue-dominant, no text), readable at phone size and matched exactly to each vocabulary chunk or sentence; this image–meaning link is essential for learning. Check every card before saving, never reuse an unrelated placeholder, and never change published mission pictures or content; scope new illustrations to the new mission when sentences overlap.
 - Spoken examples use one continuous Kore recording per text with sentence punctuation, steady-pace instructions, and leading PCM silence; never fall back to browser speech, which changes voice and can clip beginnings.
 - Optional choice-activity instructionEn is validated with mission content and played with its title through the shared speech path so instructions keep the same audio standards as examples.
 

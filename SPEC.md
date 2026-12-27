@@ -24,7 +24,7 @@ exercise itself.
 | Step | Name | What happens | Language |
 |------|------|--------------|----------|
 | 1 | **Comprendre** (bridge) | The day's concept explained in French, contrasted with French habits ("le piège des Français"). | French |
-| 2 | **Les briques** (vocab) | Chunks introduced **audio-first with an image**, then a listening game: hear a chunk, tap the right emoji. Zero French. | English + images |
+| 2 | **Les briques** (vocab) | Chunks introduced **audio-first with an image**, then a listening game: hear a chunk, tap the matching picture. Zero French. | English + images |
 | 3 | **Entraînement & Mission** (practice) | Listen-and-repeat, quizzes, sentence building, then a spoken micro-mission (record & replay). | English |
 
 ### Why (research grounding)
@@ -46,7 +46,7 @@ exercise itself.
 1. A word never travels alone — always inside a chunk ("have a headache",
    "Could you…?").
 2. New chunks are heard before they are read.
-3. The matching game uses no French: sound → emoji only.
+3. The matching game uses no French: sound → matching picture only. Future missions use clear drawn illustrations; published mission pictures and emojis remain unchanged.
 4. French translation remains available one tap away everywhere else
    (the 🇫🇷 help button on phrases).
 
@@ -122,13 +122,14 @@ Built from the 5ème Term 1 class documents.
 
 - Consent & storage model for saving progress/recordings beyond the device.
 - Coach/parent dashboard (out of scope until consent is decided).
-- Real images vs emojis for the briques step (emojis for now).
 - Automated pronunciation scoring: **rejected** — record & replay only.
 
 ## Times and pictures
 - Any vocab chunk or quiz question about a time carries a `time` ("8:45"); it is shown as a drawn clock with numbers 1–12, minute marks and two hands, never a clock emoji.
 - Pictures for objects must be unambiguous at phone size without tapping (one consistent illustration style).
 - Every picture or emoji must show exactly what its sentence says (a football sentence shows football), in all missions, bonus missions and AI drafts; check each card before saving.
+- All future missions, imported drafts and personal bonuses use drawn illustrations in the approved style (flat, clean outlines, blue-dominant, no text). Each new vocabulary chunk or sentence needs a clear, phone-readable picture that conveys its meaning, not an unrelated generic placeholder: the picture–text connection is an essential learning aid.
+- Never change pictures, emojis or content in already published missions. If the same sentence appears in a published mission, scope its new illustration to the new mission only.
 - « Remets dans l'ordre » words are always shuffled and never shown already in the correct order.
 
 ## Student secret code
