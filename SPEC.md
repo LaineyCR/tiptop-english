@@ -128,7 +128,7 @@ Built from the 5ème Term 1 class documents.
 - Any vocab chunk or quiz question about a time carries a `time` ("8:45"); it is shown as a drawn clock with numbers 1–12, minute marks and two hands, never a clock emoji.
 - Pictures for objects must be unambiguous at phone size without tapping (one consistent illustration style).
 - Every picture or emoji must show exactly what its sentence says (a football sentence shows football), in all missions, bonus missions and AI drafts; check each card before saving.
-- All future missions, imported drafts and personal bonuses use drawn illustrations in the approved style (flat, clean outlines, blue-dominant, no text). Each new vocabulary chunk or sentence needs a clear, phone-readable picture that conveys its meaning, not an unrelated generic placeholder: the picture–text connection is an essential learning aid.
+- All future missions, imported drafts and personal bonuses use drawn illustrations in the approved style (flat, clean outlines, no text), with natural, varied colours chosen to make the meaning clear; blue dominance is not required. Each new vocabulary chunk or sentence needs a clear, phone-readable picture that conveys its meaning, not an unrelated generic placeholder: the picture–text connection is an essential learning aid.
 - Never change pictures, emojis or content in already published missions. If the same sentence appears in a published mission, scope its new illustration to the new mission only.
 - « Remets dans l'ordre » words are always shuffled and never shown already in the correct order.
 
@@ -138,6 +138,12 @@ Built from the 5ème Term 1 class documents.
 - 5 wrong attempts lock the name for 5 minutes. Another student with the same name adds an initial (Margot D.).
 - The coach can « Réinitialiser le code » per student in « Qui a fait quoi »; results are not deleted.
 
+
+## Change compliance checks
+- Run `bun run test` before considering a change complete; `bun run test:spec` runs the dedicated SPEC compliance suite.
+- The automated suite checks content-adaptive consecutive day counts, the daily French bridge → vocabulary → practice spiral, duplicate prompts across days, mission-scoped illustrations for new content, shuffled sentence-building words, drawn clocks, and the documented colour rule.
+- Existing audio, student-entry, PIN, bonus-access and theme-access tests remain part of the full suite.
+- Automated tests cannot judge whether a drawing semantically matches its sentence. Inspect every new illustration in the preview at phone size before saving or publishing; check the preview before publishing any change.
 
 ## Personal bonus missions
 - Coach library stores private student-specific missions alongside shared class missions. “Margot’s plan” contains two five-day revisions: sentence accuracy and clearer speech, based on her “My habits” history from 11 November 2026.

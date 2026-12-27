@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
+    "test:spec": "vitest run src/test/spec-compliance.test.tsx",
     "test:watch": "vitest"
   },
   "overrides": {
