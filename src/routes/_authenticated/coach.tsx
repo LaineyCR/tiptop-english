@@ -9,6 +9,7 @@ import { nameKey } from "@/lib/student-pin";
 import { listBonusRecipients } from "@/lib/coach.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { BUILTIN } from "@/lib/themes";
+import { groupByMission } from "@/lib/coach-results";
 
 export const Route = createFileRoute("/_authenticated/coach")({
   head: () => ({ meta: [{ title: "Ma bibliothèque — Coach TipTop English" }, { name: "description", content: "Missions et suivi des élèves." }, { property: "og:title", content: "Coach TipTop English" }, { property: "og:description", content: "Missions et suivi des élèves." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -168,12 +169,14 @@ function Tracking() {
             <button onClick={() => del(`tous les résultats de ${name}`, list.map((c) => c.id))} className="mr-3 flex items-center gap-1 rounded-full border-2 border-border px-3 py-1 text-xs font-bold text-muted-foreground"><Trash2 className="size-3" />Tout supprimer</button>
             <span className="text-xs text-muted-foreground">Dernière activité : {new Date(list[0]!.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
           </div>
-          <MissionTotals list={list} themes={themes ?? []} />
-          <div className="mt-3 overflow-x-auto">
+          {[...groupByMission(list)].map(([themeId, missionList]) => (
+            <section key={themeId} aria-label={missionList[0]?.theme_title ?? "Mission"} className="mt-4">
+              <MissionTotals list={missionList} themes={themes ?? []} />
+              <div className="mt-3 overflow-x-auto">
           <table className="w-full table-fixed text-xs sm:text-sm">
             <thead className="text-left text-muted-foreground"><tr><th className="hidden w-[14%] lg:table-cell">Mission</th><th className="w-[30%] lg:w-[22%]">Jour</th><th className="w-[12%] lg:w-[8%]">Score</th><th className="hidden w-[12%] lg:table-cell">Humeur avant → après</th><th className="w-[18%] lg:w-[14%]">Date</th><th className="w-[34%] px-2 lg:w-[24%]">Retour de l’élève</th><th className="w-[6%]"></th></tr></thead>
             <tbody>
-              {list.map((c) => (
+              {missionList.map((c) => (
                 <Fragment key={c.id}><tr className="border-t border-border">
                   <td className="hidden break-words py-2 pr-2 align-top lg:table-cell">{c.theme_title}{themes?.find(t=>t.id===c.theme_id)?.plan_name && " · Bonus"}</td><td className="break-words py-2 pr-2 align-top"><span className="mb-1 block text-xs text-muted-foreground lg:hidden">{c.theme_title}{themes?.find(t=>t.id===c.theme_id)?.plan_name && " · Bonus"}</span>{c.day}{dayName(c.theme_id, c.day) ? ` · ${dayName(c.theme_id, c.day)}` : ""}</td>
                   <td className="py-2 align-top"><span className="font-bold">{c.score_max ? `${c.score}/${c.score_max}` : "—"}</span><span className="mt-1 block text-xs lg:hidden">{c.mood_before != null ? MOODS[c.mood_before] : "—"} → {c.mood_after != null ? MOODS[c.mood_after] : "—"}</span></td>
@@ -198,7 +201,9 @@ function Tracking() {
               ))}
             </tbody>
           </table>
-          </div>
+              </div>
+            </section>
+          ))}
         </div>
       ))}
     </section>
