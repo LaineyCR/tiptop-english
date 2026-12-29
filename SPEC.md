@@ -152,6 +152,6 @@ Built from the 5ème Term 1 class documents.
 - themes.assigned_to holds a stable history UUID selected by the coach; plan_name groups private drafts, including unassigned drafts. First name alone is never the assignment key.
 - Public reads exclude assigned missions and personal plans, even by ID. Coach selects an existing history while the mission is draft.
 - PIN verification issues a random student session credential; only its hash is stored in server-only student_sessions. Bonus reads, completions and recordings check the session, assignment and publication. A code reset revokes sessions without deleting results.
-- student_history_links records coach-selected history when duplicate historical devices exist. Unambiguous legacy history is recovered at registration; ambiguous history requires coach selection and histories are never merged automatically.
+- student_history_links records coach-selected history when duplicate historical devices exist. Unambiguous legacy history is recovered at registration; ambiguous history requires coach selection and histories are never merged automatically. Older results from another device are attached to a student's history only as a one-time correction the coach confirms for that named student.
 - Validated days and confidence restore from completions on a new verified device. Incomplete exercises do not transfer. Shared class missions remain unchanged.
 - Bonus student content excludes private coach comments. Coach preview does not save results or recordings.

@@ -42,4 +42,4 @@ use the editor.
 - Optional choice-activity instructionEn is validated with mission content and played with its title through the shared speech path so instructions keep the same audio standards as examples.
 
 - Personal mission access uses first name + PIN to obtain a server-verified hashed student session, then a stable history UUID assignment; never trust the browser verified flag or use a history UUID as a secret. Public theme reads exclude personal plans, and bonus reads, writes and recordings require verified assignment.
-- Historical identity ambiguity is resolved by a coach-selected student_history_links entry, never by merging histories; completion reads restore only validated progress for the verified identity.
+- Historical identity ambiguity is resolved by a coach-selected student_history_links entry, never by merging histories automatically or by name alone (older results are attached to one history only as a one-time data correction the coach confirms per student, since a shared first name could mix two children); completion reads restore only validated progress for the verified identity.
