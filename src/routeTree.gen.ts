@@ -18,6 +18,7 @@ import { Route as AuthenticatedCoachImportRouteImport } from './routes/_authenti
 import { Route as DayDayRouteImport } from './routes/day.$day'
 import { Route as MissionIdRouteImport } from './routes/mission.$id'
 import { Route as AuthenticatedCoachPreviewIdRouteImport } from './routes/_authenticated/coach-preview.$id'
+import { Route as AuthenticatedCoachStudentIdRouteImport } from './routes/_authenticated/coach-student.$id'
 import { Route as AuthenticatedCoachThemeIdRouteImport } from './routes/_authenticated/coach-theme.$id'
 import { Route as PlayIdDayRouteImport } from './routes/play.$id.$day'
 
@@ -67,6 +68,12 @@ const AuthenticatedCoachPreviewIdRoute =
     path: '/coach-preview/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCoachStudentIdRoute =
+  AuthenticatedCoachStudentIdRouteImport.update({
+    id: '/coach-student/$id',
+    path: '/coach-student/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCoachThemeIdRoute =
   AuthenticatedCoachThemeIdRouteImport.update({
     id: '/coach-theme/$id',
@@ -88,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/day/$day': typeof DayDayRoute
   '/mission/$id': typeof MissionIdRoute
   '/coach-preview/$id': typeof AuthenticatedCoachPreviewIdRoute
+  '/coach-student/$id': typeof AuthenticatedCoachStudentIdRoute
   '/coach-theme/$id': typeof AuthenticatedCoachThemeIdRoute
   '/play/$id/$day': typeof PlayIdDayRoute
 }
@@ -100,6 +108,7 @@ export interface FileRoutesByTo {
   '/day/$day': typeof DayDayRoute
   '/mission/$id': typeof MissionIdRoute
   '/coach-preview/$id': typeof AuthenticatedCoachPreviewIdRoute
+  '/coach-student/$id': typeof AuthenticatedCoachStudentIdRoute
   '/coach-theme/$id': typeof AuthenticatedCoachThemeIdRoute
   '/play/$id/$day': typeof PlayIdDayRoute
 }
@@ -114,6 +123,7 @@ export interface FileRoutesById {
   '/day/$day': typeof DayDayRoute
   '/mission/$id': typeof MissionIdRoute
   '/_authenticated/coach-preview/$id': typeof AuthenticatedCoachPreviewIdRoute
+  '/_authenticated/coach-student/$id': typeof AuthenticatedCoachStudentIdRoute
   '/_authenticated/coach-theme/$id': typeof AuthenticatedCoachThemeIdRoute
   '/play/$id/$day': typeof PlayIdDayRoute
 }
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/day/$day'
     | '/mission/$id'
     | '/coach-preview/$id'
+    | '/coach-student/$id'
     | '/coach-theme/$id'
     | '/play/$id/$day'
   fileRoutesByTo: FileRoutesByTo
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/day/$day'
     | '/mission/$id'
     | '/coach-preview/$id'
+    | '/coach-student/$id'
     | '/coach-theme/$id'
     | '/play/$id/$day'
   id:
@@ -153,6 +165,7 @@ export interface FileRouteTypes {
     | '/day/$day'
     | '/mission/$id'
     | '/_authenticated/coach-preview/$id'
+    | '/_authenticated/coach-student/$id'
     | '/_authenticated/coach-theme/$id'
     | '/play/$id/$day'
   fileRoutesById: FileRoutesById
@@ -232,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCoachPreviewIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/coach-student/$id': {
+      id: '/_authenticated/coach-student/$id'
+      path: '/coach-student/$id'
+      fullPath: '/coach-student/$id'
+      preLoaderRoute: typeof AuthenticatedCoachStudentIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/coach-theme/$id': {
       id: '/_authenticated/coach-theme/$id'
       path: '/coach-theme/$id'
@@ -253,6 +273,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCoachRoute: typeof AuthenticatedCoachRoute
   AuthenticatedCoachImportRoute: typeof AuthenticatedCoachImportRoute
   AuthenticatedCoachPreviewIdRoute: typeof AuthenticatedCoachPreviewIdRoute
+  AuthenticatedCoachStudentIdRoute: typeof AuthenticatedCoachStudentIdRoute
   AuthenticatedCoachThemeIdRoute: typeof AuthenticatedCoachThemeIdRoute
 }
 
@@ -260,6 +281,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCoachRoute: AuthenticatedCoachRoute,
   AuthenticatedCoachImportRoute: AuthenticatedCoachImportRoute,
   AuthenticatedCoachPreviewIdRoute: AuthenticatedCoachPreviewIdRoute,
+  AuthenticatedCoachStudentIdRoute: AuthenticatedCoachStudentIdRoute,
   AuthenticatedCoachThemeIdRoute: AuthenticatedCoachThemeIdRoute,
 }
 

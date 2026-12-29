@@ -86,3 +86,23 @@ export const assignBonus=createServerFn({method:'POST'}).middleware([requireSupa
   if(error)throw new Error('Association impossible.');
   return {ok:true};
 });
+
+// Read-only snapshot of what one student sees: shared missions, their own bonuses and validated days.
+export const getStudentView=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).inputValidator(d=>z.object({historyId:z.string().max(100)}).parse(d)).handler(async({data,context})=>{
+  await assertCoach(context);
+  if(!/^[0-9a-fA-F-]{36}$/.test(data.historyId)) return null;
+  const {data:rows,error}=await context.supabase.from('completions').select('student_name,theme_id,day').eq('device_id',data.historyId).order('created_at',{ascending:false}).limit(1000);
+  if(error) throw new Error('Élève indisponible.');
+  const latest=rows?.[0];
+  if(!latest) return null;
+  const {data:themes,error:themeError}=await context.supabase.from('themes').select('id,grade,term,title,title_fr,pitch_fr,days,assigned_to,plan_name').eq('status','published').order('created_at').limit(500);
+  if(themeError) throw new Error('Missions indisponibles.');
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  const {data:codes}=await supabaseAdmin.from('student_codes').select('pin_hash').eq('device_id',data.historyId);
+  const {visibleTo}=await import('./student-view');
+  const seen=visibleTo((themes??[]).map(t=>({...t,assignedTo:t.assigned_to,planName:t.plan_name})),data.historyId);
+  const done:Record<string,number[]>={};
+  for(const r of rows) done[r.theme_id]=[...new Set([...(done[r.theme_id]??[]),r.day])];
+  const strip=(t:(typeof seen.shared)[number])=>({id:t.id,grade:t.grade,term:t.term,title:t.title,title_fr:t.title_fr,pitch_fr:t.pitch_fr,days:t.days,assigned_to:t.assigned_to,plan_name:t.plan_name});
+  return {name:latest.student_name,hasCode:(codes??[]).some(c=>!!c.pin_hash),lastThemeId:latest.theme_id,shared:seen.shared.map(strip),bonuses:seen.bonuses.map(strip),done};
+});

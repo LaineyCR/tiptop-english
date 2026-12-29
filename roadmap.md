@@ -21,3 +21,8 @@
 - [x] Verify access rules, drafts, student entry/coach library screens and package update — build OK; 26 tests pass. Real second-device replay remains untested.
 - [x] Resolve Margot’s two histories with coach choice before assigning her bonuses.
 - [x] Link both drafts to Margot’s “My habits” history (11 Nov); use only correction-enabled evidence for all bonus plans.
+
+- [x] Remove old test entries (Lainey, Lainne, Wap, Testpin Zz: results, recordings, audio files, codes) — only Edouard, Cataleya and Margot remain in the coach lists.
+- [x] Code reset reports honestly (success, nothing to reset, or failure) and each student shows « Code actif » / « Pas encore de code » — tested on real data and on screen.
+- [x] Read-only « Voir comme l'élève » view per student (missions, own bonuses, validated/open/locked days) — checked signed in for Margot and Cataleya.
+- [ ] Frantzy, Manon, Steve: saved codes with no results — remove only if the coach confirms they were tests (question asked).

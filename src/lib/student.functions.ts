@@ -77,8 +77,6 @@ export const resetStudentCode = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ name: z.string().trim().min(1).max(40) }).parse(d))
   .handler(async ({ data, context }) => {
     await assertCoach(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("student_sessions").delete().eq("name_key",nameKey(data.name));
-    await supabaseAdmin.from("student_codes").update({ pin_hash: null, failed_attempts: 0, locked_until: null, updated_at: new Date().toISOString() }).eq("name_key", nameKey(data.name));
-    return { ok: true };
+    const { resetCode } = await import("./student-admin.server");
+    return { ok: true, ...(await resetCode(data.name)) };
   });

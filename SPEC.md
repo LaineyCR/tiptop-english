@@ -155,3 +155,8 @@ Built from the 5ème Term 1 class documents.
 - student_history_links records coach-selected history when duplicate historical devices exist. Unambiguous legacy history is recovered at registration; ambiguous history requires coach selection and histories are never merged automatically. Older results from another device are attached to a student's history only as a one-time correction the coach confirms for that named student.
 - Validated days and confidence restore from completions on a new verified device. Incomplete exercises do not transfer. Shared class missions remain unchanged.
 - Bonus student content excludes private coach comments. Coach preview does not save results or recordings.
+
+## Coach testing tools
+- « Voir comme l'élève » (in « Qui a fait quoi ») opens a read-only view of one student: the shared missions, only the bonuses assigned to that student's history, and each day as validated, open or locked. It needs no student code, saves nothing, and links to the mission preview for the exercises.
+- Each student card shows whether a secret code is active. Resetting a code reports whether a code was really cleared; it never claims success when nothing changed.
+- Live flows (code entry, unlocking, recordings) are tested with one dedicated test name, never with a real student's name.

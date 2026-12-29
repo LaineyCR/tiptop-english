@@ -4,7 +4,8 @@ import { Fragment, useState } from "react";
 import { Plus, LogOut, Lightbulb, Trash2, Eye, KeyRound } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Logo } from "@/components/Logo";
-import { resetStudentCode } from "@/lib/student.functions";
+import { resetStudentCode, listStudentCodes } from "@/lib/student.functions";
+import { nameKey } from "@/lib/student-pin";
 import { listBonusRecipients } from "@/lib/coach.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { BUILTIN } from "@/lib/themes";
@@ -130,8 +131,15 @@ function Tracking() {
   const resetFn = useServerFn(resetStudentCode);
   const resetCode = async (name: string) => {
     if (!confirm(`Réinitialiser le code secret de ${name} ? Ses résultats sont conservés ; elle choisira un nouveau code à sa prochaine visite.`)) return;
-    try { await resetFn({ data: { name } }); alert(`Code de ${name} réinitialisé.`); } catch { alert("La réinitialisation a échoué, réessaie."); }
+    try {
+      const r = await resetFn({ data: { name } });
+      alert(r.found ? `Code de ${name} réinitialisé. Un nouveau code sera choisi à la prochaine visite.` : `${name} n'a pas de code enregistré : il n'y a rien à réinitialiser.`);
+    } catch { alert("La réinitialisation a échoué : le code n'a pas été modifié. Réessaie."); }
+    void qc.invalidateQueries({ queryKey: ["student-codes"] });
   };
+  const codesFn = useServerFn(listStudentCodes);
+  const codes = useQuery({ queryKey: ["student-codes"], queryFn: () => codesFn() });
+  const hasCode = (name: string) => codes.data?.find((c) => c.nameKey === nameKey(name))?.hasCode ?? false;
   const { data: themes } = useQuery({
     queryKey: ["coach-themes-days"],
     queryFn: async () => (await supabase.from("themes").select("id, days, assigned_to, plan_name")).data ?? [],
@@ -154,7 +162,9 @@ function Tracking() {
         <div key={name} className="rounded-2xl border-2 border-border bg-card p-4">
           <div className="flex flex-wrap items-baseline gap-2">
             <h3 className="font-display text-2xl">{name}</h3>
-            <button onClick={() => resetCode(name)} title="L'élève choisira un nouveau code à sa prochaine visite" className="ml-auto flex items-center gap-1 rounded-full border-2 border-border px-3 py-1 text-xs font-bold text-muted-foreground"><KeyRound className="size-3" />Réinitialiser le code</button>
+            {codes.data && <span className={`rounded-full px-2 py-1 text-xs font-bold ${hasCode(name) ? "bg-secondary text-secondary-foreground" : "bg-muted text-muted-foreground"}`}>{hasCode(name) ? "Code actif" : "Pas encore de code"}</span>}
+            <Link to="/coach-student/$id" params={{ id: list[0]!.device_id }} className="ml-auto flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground"><Eye className="size-3" />Voir comme l’élève</Link>
+            <button onClick={() => resetCode(name)} title="L'élève choisira un nouveau code à sa prochaine visite" className="flex items-center gap-1 rounded-full border-2 border-border px-3 py-1 text-xs font-bold text-muted-foreground"><KeyRound className="size-3" />Réinitialiser le code</button>
             <button onClick={() => del(`tous les résultats de ${name}`, list.map((c) => c.id))} className="mr-3 flex items-center gap-1 rounded-full border-2 border-border px-3 py-1 text-xs font-bold text-muted-foreground"><Trash2 className="size-3" />Tout supprimer</button>
             <span className="text-xs text-muted-foreground">Dernière activité : {new Date(list[0]!.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
           </div>
