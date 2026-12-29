@@ -27,3 +27,4 @@
 - [x] Read-only « Voir comme l'élève » view per student (missions, own bonuses, validated/open/locked days) — checked signed in for Margot and Cataleya.
 - [x] Frantzy, Manon, Steve: saved codes with no results — kept, by the coach's choice (29 Dec 2026).
 - [x] Manon's code removed on the coach's request (29 Dec 2026); Frantzy and Steve kept.
+- [x] Dedicated test student « Test » created with code 1234 for live end-to-end testing (sign-in verified on a fresh device, 29 Dec 2026).
