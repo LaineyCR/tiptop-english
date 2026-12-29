@@ -25,4 +25,4 @@
 - [x] Remove old test entries (Lainey, Lainne, Wap, Testpin Zz: results, recordings, audio files, codes) — only Edouard, Cataleya and Margot remain in the coach lists.
 - [x] Code reset reports honestly (success, nothing to reset, or failure) and each student shows « Code actif » / « Pas encore de code » — tested on real data and on screen.
 - [x] Read-only « Voir comme l'élève » view per student (missions, own bonuses, validated/open/locked days) — checked signed in for Margot and Cataleya.
-- [ ] Frantzy, Manon, Steve: saved codes with no results — remove only if the coach confirms they were tests (question asked).
+- [x] Frantzy, Manon, Steve: saved codes with no results — kept, by the coach's choice (29 Dec 2026).
